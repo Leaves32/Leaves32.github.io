@@ -241,10 +241,11 @@ def group_by():
 def venn(cx, cy, mode, label):
     r = 38
     a, bb = cx - 24, cx + 24
-    cid = f"c{mode}{cx}"
-    s = f'<clipPath id="{cid}"><circle cx="{bb}" cy="{cy}" r="{r}"/></clipPath>'
+    s = ""
     if mode == "inner":
-        s += f'<circle cx="{a}" cy="{cy}" r="{r}" class="vfill" clip-path="url(#{cid})"/>'
+        hh = (r * r - 24 * 24) ** 0.5  # half-height of the overlap lens
+        s += (f'<path class="vfill" d="M{cx},{cy-hh:.2f} A{r},{r} 0 0 1 {cx},{cy+hh:.2f} '
+              f'A{r},{r} 0 0 1 {cx},{cy-hh:.2f} Z"/>')
     if mode in ("left", "full"):
         s += f'<circle cx="{a}" cy="{cy}" r="{r}" class="vfill"/>'
     if mode in ("right", "full"):
