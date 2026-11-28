@@ -89,9 +89,19 @@
       vi: "Cơ sở dữ liệu chạy ngay trong trình duyệt của bạn (SQLite qua sql.js) — không cần cài đặt gì.",
     },
     seriesCard: {
-      zh: "13 课 · 39 道练习 · 图解答案",
-      en: "13 lessons · 39 exercises · illustrated solutions",
-      vi: "13 bài · 39 bài tập · lời giải minh họa",
+      zh: "{l} 课 · {e} 道练习 · 图解答案 · 含真实数据库",
+      en: "{l} lessons · {e} exercises · illustrated solutions · real database",
+      vi: "{l} bài · {e} bài tập · lời giải minh họa · CSDL thực",
+    },
+    truncated: { zh: "仅显示前 {n} 行", en: "showing the first {n}", vi: "chỉ hiển thị {n} dòng đầu" },
+    realLoading: { zh: "正在下载真实数据库 Chinook（约 1 MB）…", en: "Downloading the real Chinook database (~1 MB)…", vi: "Đang tải cơ sở dữ liệu thực Chinook (~1 MB)…" },
+    realDb: { zh: "真实数据库实战", en: "Real database", vi: "Cơ sở dữ liệu thực" },
+    dbCompany: { zh: "公司示例库（小）", en: "Company sample (small)", vi: "Mẫu công ty (nhỏ)" },
+    dbChinook: { zh: "Chinook 音乐商店（真实）", en: "Chinook music store (real)", vi: "Cửa hàng nhạc Chinook (thực)" },
+    realIntro: {
+      zh: "学完基础后，用一个<b>真实规模</b>的数据库练手：Chinook 音乐商店有 11 张表、约 15,000 行数据（艺术家、专辑、曲目、客户、发票、员工），在浏览器里直接运行。",
+      en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
+      vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
     footer: { zh: "用 ❤️ 制作 · 中文 / English / Tiếng Việt", en: "Made with ❤️ · 中文 / English / Tiếng Việt", vi: "Làm bằng ❤️ · 中文 / English / Tiếng Việt" },
   };
@@ -122,7 +132,20 @@
         .catch((e) => { console.error(e); return null; })
     : Promise.resolve(null);
 
-  function freshDb() {
+  // Real database (Chinook music store, MIT license) — downloaded once, on first use.
+  let chinookBytes = null, chinookPromise = null;
+  function loadChinook() {
+    if (!chinookPromise) {
+      chinookPromise = fetch("data/chinook.sqlite")
+        .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+        .then((b) => (chinookBytes = new Uint8Array(b)))
+        .catch((e) => { console.error(e); chinookPromise = null; return null; });
+    }
+    return chinookPromise;
+  }
+
+  function freshDb(dbName) {
+    if (dbName === "chinook") return new SQL.Database(chinookBytes);
     const db = new SQL.Database();
     db.run(SEED_SQL);
     return db;
@@ -130,8 +153,8 @@
 
   // Runs one or more statements on a fresh db; returns the last result set
   // (or the result of checkSql when given, for INSERT/UPDATE/DELETE exercises).
-  function runSql(sql, checkSql) {
-    const db = freshDb();
+  function runSql(sql, checkSql, dbName) {
+    const db = freshDb(dbName);
     try {
       const res = db.exec(sql);
       let last = res.length ? res[res.length - 1] : { columns: [], values: [] };
@@ -174,7 +197,8 @@
     let h = '<div class="result-wrap"><table class="result"><thead><tr>';
     res.columns.forEach((c) => (h += "<th>" + esc(c) + "</th>"));
     h += "</tr></thead><tbody>";
-    res.values.forEach((row) => {
+    const MAX = 200;
+    res.values.slice(0, MAX).forEach((row) => {
       h += "<tr>";
       row.forEach((v) => {
         if (v === null) h += '<td class="null">NULL</td>';
@@ -184,7 +208,8 @@
       h += "</tr>";
     });
     h += "</tbody></table></div>";
-    h += '<div class="result-meta">' + t("rows", { n: res.values.length }) + "</div>";
+    h += '<div class="result-meta">' + t("rows", { n: res.values.length }) +
+      (res.values.length > MAX ? " · " + t("truncated", { n: MAX }) : "") + "</div>";
     return h;
   }
 
@@ -232,6 +257,7 @@
     h += "<h4>" + t("sqlCourse") + "</h4>";
     h += link("#/sql", r.page === "sql", "◎", t("courseHome"));
     LESSONS.forEach((l, i) => {
+      if (l.db === "chinook" && (i === 0 || LESSONS[i - 1].db !== "chinook")) h += "<h4>" + t("realDb") + "</h4>";
       h += link("#/lesson/" + l.id, r.id === l.id && r.page === "lesson", i + 1, esc(L(l.title)), '<span class="done-dots">' + dots(l) + "</span>");
     });
     h += link("#/playground", r.page === "playground", "▶", t("playground"));
@@ -275,11 +301,16 @@
     });
   }
 
-  async function withDb(outEl, fn) {
+  async function withDb(outEl, fn, dbName) {
     if (!SQL) {
       outEl.innerHTML = '<div class="result-meta">' + t("dbLoading") + "</div>";
       await sqlReady;
       if (!SQL) { outEl.innerHTML = '<pre class="error-box">' + t("dbFail") + "</pre>"; return; }
+    }
+    if (dbName === "chinook" && !chinookBytes) {
+      outEl.innerHTML = '<div class="result-meta">' + t("realLoading") + "</div>";
+      await loadChinook();
+      if (!chinookBytes) { outEl.innerHTML = '<pre class="error-box">' + t("dbFail") + "</pre>"; return; }
     }
     fn();
   }
@@ -301,7 +332,7 @@
 
     h += "<h2>" + t("series") + "</h2>";
     h += '<a class="series-card" href="#/sql"><img src="images/where.svg" alt=""><div><div class="eyebrow">SQL</div><h3>' + t("sqlCourse") +
-      "</h3><p>" + t("courseIntro") + '</p><div class="post-meta">' + t("seriesCard") + " · " + t("progress", { a: solvedCount(), b: totalEx }) + "</div></div></a>";
+      "</h3><p>" + t("courseIntro") + '</p><div class="post-meta">' + t("seriesCard", { l: LESSONS.length, e: totalEx }) + " · " + t("progress", { a: solvedCount(), b: totalEx }) + "</div></div></a>";
 
     h += "<h2>" + t("latest") + '</h2><div class="post-list">' + sortedPosts().slice(0, 5).map(postItem).join("") + "</div>";
     h += '<p><a href="#/posts">' + t("posts") + " →</a></p>";
@@ -330,25 +361,45 @@
         '</p><div class="card-foot">' + dots(l) + "</div></a>";
     });
     h += "</div><h2>" + t("schemaTitle") + "</h2><p>" + t("schemaText") + "</p>" + figure("images/schema.svg", UI.schemaCap);
+    const firstReal = LESSONS.find((l) => l.db === "chinook");
+    if (firstReal) {
+      h += "<h2>" + t("realDb") + "</h2><p>" + t("realIntro") + '</p><p><a class="btn primary" href="#/lesson/' + firstReal.id + '">' + esc(L(firstReal.title)) + " →</a></p>";
+    }
     h += '<p class="footer">' + t("inBrowser") + "</p></div>";
     $("#content").innerHTML = h;
   }
 
   function renderPlayground() {
-    const init = "SELECT name, salary\nFROM employees\nORDER BY salary DESC;";
+    const inits = {
+      company: "SELECT name, salary\nFROM employees\nORDER BY salary DESC;",
+      chinook: "SELECT ar.Name AS artist, COUNT(*) AS albums\nFROM Album al\nJOIN Artist ar ON ar.ArtistId = al.ArtistId\nGROUP BY ar.ArtistId\nORDER BY albums DESC\nLIMIT 10;",
+    };
+    let dbName = store.get("pgDb", "company");
+    if (!inits[dbName]) dbName = "company";
     $("#content").innerHTML = '<div class="article"><div class="eyebrow">PLAYGROUND</div><h1>' + t("playground") + '</h1><p class="lede">' + t("pgIntro") + "</p>" +
+      '<div class="db-switch" role="group"><button data-db="company">' + t("dbCompany") + '</button><button data-db="chinook">' + t("dbChinook") + "</button></div>" +
       '<textarea class="editor" id="pgEditor" spellcheck="false" style="min-height:180px"></textarea>' +
       '<div class="btn-row" style="margin:10px 0"><button class="btn primary" id="pgRun">▶ ' + t("run") + '</button><span class="kbd-hint">Ctrl/⌘ + Enter</span></div>' +
-      '<div class="ex-output" id="pgOut"></div>' + figure("images/schema.svg", UI.schemaRef) + "</div>";
+      '<div class="ex-output" id="pgOut"></div><div id="pgFig"></div></div>';
     const ed = $("#pgEditor"), out = $("#pgOut");
-    ed.value = store.get("pg", init);
-    const run = () => withDb(out, () => { store.set("pg", ed.value); out.innerHTML = tableHtml(runSql(ed.value)); });
+    const select = (name) => {
+      dbName = name;
+      store.set("pgDb", name);
+      document.querySelectorAll(".db-switch button").forEach((b) => b.classList.toggle("active", b.dataset.db === name));
+      ed.value = store.get("pg:" + name, inits[name]);
+      out.innerHTML = "";
+      $("#pgFig").innerHTML = name === "chinook" ? figure("images/chinook.svg", UI.schemaRef) : figure("images/schema.svg", UI.schemaRef);
+    };
+    document.querySelectorAll(".db-switch button").forEach((b) => (b.onclick = () => select(b.dataset.db)));
+    select(dbName);
+    const run = () => withDb(out, () => { store.set("pg:" + dbName, ed.value); out.innerHTML = tableHtml(runSql(ed.value, null, dbName)); }, dbName);
     $("#pgRun").onclick = run;
     wireEditor(ed, run);
   }
 
   function renderLesson(lesson) {
     const idx = LESSONS.indexOf(lesson);
+    const dbName = lesson.db;
     const c = $("#content");
     let h = '<article class="article">';
     h += '<div class="eyebrow">' + t("lesson", { n: idx + 1 }).toUpperCase() + "</div>";
@@ -392,7 +443,7 @@
     c.querySelectorAll("[data-try]").forEach((btn) => {
       const si = btn.dataset.try;
       const out = c.querySelector('[data-out="' + si + '"]');
-      btn.onclick = () => withDb(out, () => (out.innerHTML = tableHtml(runSql(lesson.sections[si].example.sql))));
+      btn.onclick = () => withDb(out, () => (out.innerHTML = tableHtml(runSql(lesson.sections[si].example.sql, null, dbName))), dbName);
     });
 
     c.querySelectorAll(".exercise").forEach((box) => {
@@ -403,11 +454,11 @@
       ed.value = store.get(draftKey, starter);
       ed.addEventListener("input", () => store.set(draftKey, ed.value));
 
-      const run = () => withDb(out, () => { fb.classList.add("hidden"); out.innerHTML = tableHtml(runSql(ed.value, ex.check)); });
+      const run = () => withDb(out, () => { fb.classList.add("hidden"); out.innerHTML = tableHtml(runSql(ed.value, ex.check, dbName)); }, dbName);
       const check = () => withDb(out, () => {
         if (!ed.value.replace(/--[^\n]*/g, "").trim()) { fb.className = "feedback bad"; fb.textContent = t("emptyInput"); return; }
-        const user = runSql(ed.value, ex.check);
-        const r = compare(user, runSql(ex.solution, ex.check), ex.ordered);
+        const user = runSql(ed.value, ex.check, dbName);
+        const r = compare(user, runSql(ex.solution, ex.check, dbName), ex.ordered);
         out.innerHTML = tableHtml(user);
         fb.className = "feedback " + (r.ok ? "ok" : "bad");
         fb.textContent = r.msg;
@@ -416,7 +467,7 @@
           $(".ex-status", box).textContent = "✓ " + t("solved");
           markSolved(key);
         }
-      });
+      }, dbName);
       wireEditor(ed, run);
       box.querySelector('[data-act="run"]').onclick = run;
       box.querySelector('[data-act="check"]').onclick = check;
@@ -430,9 +481,9 @@
         let s = "<h5>" + t("answerSql") + "</h5>" + codeBlock(ex.solution);
         if (ex.figure) s += figure(ex.figure, ex.figCaption || "");
         s += "<h5>" + t("howItWorks") + '</h5><ol class="steps">' + L(ex.steps).map((x) => "<li>" + x + "</li>").join("") + "</ol>";
-        s += "<h5>" + (ex.check ? t("afterCheck") : t("expected")) + '</h5><div class="ex-output">' + tableHtml(runSql(ex.solution, ex.check)) + "</div>";
+        s += "<h5>" + (ex.check ? t("afterCheck") : t("expected")) + '</h5><div class="ex-output">' + tableHtml(runSql(ex.solution, ex.check, dbName)) + "</div>";
         sol.innerHTML = s;
-      });
+      }, dbName);
     });
   }
 

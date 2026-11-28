@@ -26,7 +26,8 @@ git add -A && git commit -m "New post" && git push
 | `js/site.js` | Site name, tags and **blog posts** |
 | `js/app.js` | Routing, language switch, SQL runner, exercise grading |
 | `js/db.js` | Sample database used by the SQL course |
-| `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi) |
+| `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi); `lessons-4.js` uses the real database |
+| `data/chinook.sqlite` | Real practice database — [Chinook](https://github.com/lerocha/chinook-database) by Luis Rocha, MIT license (`data/CHINOOK_LICENSE.md`) |
 | `images/*.svg` | Lesson diagrams — regenerate with `python3 tools/make_diagrams.py` |
 | `images/posts/` | Photos and videos for posts |
 

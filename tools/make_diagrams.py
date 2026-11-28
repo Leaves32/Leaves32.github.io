@@ -384,6 +384,83 @@ def dml():
     write("dml.svg", 800, 240, b)
 
 
+def er_box(x, y, name, count, cols, w=200):
+    """Entity box for ER diagrams: cols = [(name, 'PK'|'FK'|'')]."""
+    h = 34 + 22 * len(cols)
+    s = f'<rect class="card" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/>'
+    s += f'<path class="hdr" d="M{x+10},{y} h{w-20} a10,10 0 0 1 10,10 v24 h-{w} v-24 a10,10 0 0 1 10,-10z"/>'
+    s += text(x + 12, y + 23, name, "h") + text(x + w - 12, y + 23, count, "m", "end")
+    for i, (c, k) in enumerate(cols):
+        yy = y + 34 + i * 22 + 16
+        s += text(x + 12, yy, c, "t")
+        if k:
+            s += text(x + w - 12, yy, k, "th", "end")
+    return s
+
+
+def chinook():
+    b = text(30, 34, "Chinook music store · 11 tables · ~15,000 rows   (MIT license)", "h")
+    b += er_box(30, 60, "Artist", "275", [("ArtistId", "PK"), ("Name", "")])
+    b += er_box(250, 60, "Album", "347", [("AlbumId", "PK"), ("Title", ""), ("ArtistId", "FK")])
+    b += er_box(470, 60, "Track", "3,503", [("TrackId", "PK"), ("Name", ""), ("AlbumId", "FK"), ("GenreId", "FK"), ("MediaTypeId", "FK"),
+                                             ("Composer", ""), ("Milliseconds", ""), ("UnitPrice", "")])
+    b += er_box(720, 60, "Genre", "25", [("GenreId", "PK"), ("Name", "")])
+    b += er_box(720, 170, "MediaType", "5", [("MediaTypeId", "PK"), ("Name", "")])
+    b += er_box(30, 290, "Employee", "8", [("EmployeeId", "PK"), ("FirstName", ""), ("LastName", ""), ("Title", ""), ("ReportsTo", "FK")])
+    b += er_box(250, 290, "Customer", "59", [("CustomerId", "PK"), ("FirstName", ""), ("LastName", ""), ("Country", ""), ("SupportRepId", "FK")])
+    b += er_box(470, 300, "Invoice", "412", [("InvoiceId", "PK"), ("CustomerId", "FK"), ("InvoiceDate", ""), ("BillingCountry", ""), ("Total", "")])
+    b += er_box(720, 300, "InvoiceLine", "2,240", [("InvoiceLineId", "PK"), ("InvoiceId", "FK"), ("TrackId", "FK"), ("UnitPrice", ""), ("Quantity", "")])
+    links = [
+        "M250,149 C240,149 240,105 232,105",       # Album.ArtistId -> Artist
+        "M470,149 C460,149 460,105 452,105",       # Track.AlbumId -> Album
+        "M670,171 C695,171 695,105 718,105",       # Track.GenreId -> Genre
+        "M670,193 C695,193 695,215 718,215",       # Track.MediaTypeId -> MediaType
+        "M250,423 C240,423 240,335 232,335",       # Customer.SupportRepId -> Employee
+        "M30,423 C8,423 8,335 28,335",             # Employee.ReportsTo -> Employee (self)
+        "M470,367 C460,367 460,335 452,335",       # Invoice.CustomerId -> Customer
+        "M720,367 C700,367 700,345 672,345",       # InvoiceLine.InvoiceId -> Invoice
+        "M800,300 C800,282 570,292 570,272",       # InvoiceLine.TrackId -> Track
+    ]
+    for d in links:
+        b += f'<path d="{d}" class="accs" marker-end="url(#arr)"/>'
+    b += text(30, 468, "+ Playlist (18) · PlaylistTrack (8,715)", "m")
+    write("chinook.svg", 950, 480, b)
+
+
+def chinook_sales():
+    b = text(30, 34, "Sales analysis · 销售分析 · Phân tích doanh số", "h")
+    # join path
+    for i, (name, sub) in enumerate([("Employee", "EmployeeId"), ("Customer", "SupportRepId → Employee"), ("Invoice", "CustomerId → Customer")]):
+        y = 64 + i * 78
+        b += f'<rect class="card" x="30" y="{y}" width="240" height="54" rx="10"/>'
+        b += text(46, y + 23, name, "h") + text(46, y + 43, sub, "m")
+        if i:
+            b += arrow(150, y - 2, 150, y - 22)
+    b += text(30, 312, "JOIN ×2 → GROUP BY agent", "code")
+    b += table(30, 322, ["agent", "cust.", "sales"], [("Jane P.", "21", "833.04"), ("Margaret P.", "20", "775.40"), ("Steve J.", "18", "720.16")],
+               [110, 60, 80])
+    # chart
+    years = [("2021", 449.46, 449.46), ("2022", 481.45, 930.91), ("2023", 469.58, 1400.49), ("2024", 477.53, 1878.02), ("2025", 450.58, 2328.60)]
+    x0, base, top = 400, 400, 80
+    b += text(x0, 62, "revenue per year (bars) · running total (line)", "s")
+    b += f'<line x1="{x0}" x2="{x0+480}" y1="{base}" y2="{base}" class="ln"/>'
+    pts = []
+    for i, (y, rev, run) in enumerate(years):
+        cx = x0 + 50 + i * 95
+        bh = rev / 2400 * (base - top)
+        b += f'<rect class="vfill" x="{cx-24}" y="{base-bh:.1f}" width="48" height="{bh:.1f}" rx="4"/>'
+        b += text(cx, base - bh - 6, f"{rev:.0f}", "m", "middle")
+        b += text(cx, base + 18, y, "t", "middle")
+        py = base - run / 2400 * (base - top)
+        pts.append((cx, py))
+        b += text(cx, py - 10, f"{run:.0f}", "code", "middle")
+    b += '<polyline class="accs" points="' + " ".join(f"{x},{y:.1f}" for x, y in pts) + '"/>'
+    for x, y in pts:
+        b += f'<circle cx="{x}" cy="{y:.1f}" r="4.5" class="acc"/>'
+    b += text(x0, base + 42, "SUM(revenue) OVER (ORDER BY year)", "code")
+    write("chinook_sales.svg", 900, 460, b)
+
+
 def favicon():
     s = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
          '<rect width="64" height="64" rx="16" fill="#4f46e5"/>'
@@ -396,5 +473,5 @@ def favicon():
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, subquery, case, cte, window, dml, favicon):
+    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, subquery, case, cte, window, dml, chinook, chinook_sales, favicon):
         f()
