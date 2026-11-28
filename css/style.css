@@ -77,7 +77,11 @@ code { font-family: var(--mono); font-size: .88em; background: var(--surface-2);
 .lang-switch { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
 .lang-switch button {
   border: 0; background: none; color: var(--muted); font: 600 13px var(--font);
-  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .lang-switch button { padding: 5px 9px; }
+  .brand { font-size: 15px; line-height: 1.2; }
 }
 .lang-switch button.active { background: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .lang-switch button.active { color: #0b1020; } }
