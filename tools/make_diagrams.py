@@ -449,7 +449,7 @@ def chinook_sales():
         cx = x0 + 50 + i * 95
         bh = rev / 2400 * (base - top)
         b += f'<rect class="vfill" x="{cx-24}" y="{base-bh:.1f}" width="48" height="{bh:.1f}" rx="4"/>'
-        b += text(cx, base - bh - 6, f"{rev:.0f}", "m", "middle")
+        b += text(cx, base - 12, f"{rev:.0f}", "t", "middle")
         b += text(cx, base + 18, y, "t", "middle")
         py = base - run / 2400 * (base - top)
         pts.append((cx, py))
