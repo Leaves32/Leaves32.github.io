@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leaves&amp;Gohy Family</title>
+  <meta name="description" content="Leaves&amp;Gohy Family — 我们家的博客 · our family blog · blog gia đình. 中文 / English / Tiếng Việt.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <a class="brand" href="#/">
+      <img src="images/favicon.svg" alt="" width="28" height="28">
+      <span id="siteTitle">Leaves&amp;Gohy Family</span>
+    </a>
+    <div class="spacer"></div>
+    <div class="progress-pill" id="progressPill"></div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button data-lang="zh">中文</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="vi">VI</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <main class="content" id="content">
+      <p class="loading">Loading…</p>
+    </main>
+  </div>
+  <div class="scrim" id="scrim"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/lessons-1.js"></script>
+  <script src="js/lessons-2.js"></script>
+  <script src="js/lessons-3.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
