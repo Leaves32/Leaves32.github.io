@@ -471,7 +471,146 @@ def favicon():
     print("wrote favicon.svg")
 
 
+def functions():
+    b = text(30, 34, "INSTR · SUBSTR — cutting text apart", "h")
+    email = "alice@corp.com"
+    x0, y0, cw = 30, 78, 36
+    for i, ch in enumerate(email):
+        cls = "g1" if i < 5 else ("warn" if ch == "@" else "g3")
+        x = x0 + i * cw
+        b += f'<rect class="{cls}" x="{x}" y="{y0}" width="{cw-4}" height="36" rx="6"/>'
+        b += text(x + (cw - 4) / 2, y0 + 23, ch, "t", "middle")
+        b += text(x + (cw - 4) / 2, y0 - 8, i + 1, "m", "middle")
+    b += text(x0 + 14 * cw + 10, y0 + 23, "← email", "m")
+    b += f'<path d="M{x0},{y0+46} v8 h{5*cw-4} v-8" class="ln"/>' + text(x0 + 5 * cw / 2, y0 + 72, "'alice'", "code", "middle")
+    b += f'<path d="M{x0+6*cw},{y0+46} v8 h{8*cw-4} v-8" class="ln"/>' + text(x0 + 6 * cw + 4 * cw, y0 + 72, "'corp.com'", "code", "middle")
+    b += text(x0 + 5 * cw + 16, y0 + 72, "6", "h", "middle")
+    b += text(30, 196, "INSTR(email, '@')               → 6", "code")
+    b += text(30, 220, "SUBSTR(email, 1, 6 - 1)         → 'alice'", "code")
+    b += text(30, 244, "SUBSTR(email, 6 + 1)            → 'corp.com'", "code")
+    b += text(30, 268, "UPPER('alice') || '!'           → 'ALICE!'", "code")
+    b += f'<line x1="560" x2="560" y1="180" y2="290" class="ln"/>'
+    b += text(580, 196, "dates are text 'YYYY-MM-DD'", "s")
+    b += text(580, 220, "strftime('%Y-%m', '2024-03-15')", "code") + text(580, 238, "→ '2024-03'", "m")
+    b += text(580, 260, "date('2024-03-15', '+7 days')", "code") + text(580, 278, "→ '2024-03-22'", "m")
+    write("functions.svg", 860, 300, b)
+
+
+def venn_except(cx, cy, label):
+    r = 38
+    a, bb = cx - 24, cx + 24
+    hh = (r * r - 24 * 24) ** 0.5
+    s = f'<circle cx="{a}" cy="{cy}" r="{r}" class="vfill"/>'
+    s += (f'<path class="bg" d="M{cx},{cy-hh:.2f} A{r},{r} 0 0 1 {cx},{cy+hh:.2f} A{r},{r} 0 0 1 {cx},{cy-hh:.2f} Z"/>')
+    s += f'<circle cx="{a}" cy="{cy}" r="{r}" class="vline"/><circle cx="{bb}" cy="{cy}" r="{r}" class="vline"/>'
+    s += text(a - 18, cy + 5, "A", "s", "middle") + text(bb + 18, cy + 5, "B", "s", "middle")
+    s += text(cx, cy + r + 24, label, "code", "middle")
+    return s
+
+
+def set_ops():
+    b = text(30, 34, "A = SELECT city FROM customers     B = SELECT location FROM departments", "code")
+    panels = [
+        (130, venn(130, 110, "full", "A UNION B"), ["Beijing", "Hangzhou", "Shanghai", "Shenzhen"], "4 rows, no duplicates"),
+        (350, venn(350, 110, "inner", "A INTERSECT B"), ["Beijing", "Shanghai", "Shenzhen"], "in both"),
+        (570, venn_except(570, 110, "A EXCEPT B"), ["Hangzhou"], "in A, not in B"),
+    ]
+    for cx, v, rows, note in panels:
+        b += v
+        for i, r in enumerate(rows):
+            b += text(cx, 196 + i * 20, r, "t", "middle")
+        b += text(cx, 196 + 4 * 20 + 6, note, "m", "middle")
+    b += f'<rect class="warn" x="680" y="64" width="200" height="200" rx="12" opacity=".6"/>'
+    b += text(780, 92, "A UNION ALL B", "code", "middle")
+    b += text(780, 120, "keeps duplicates:", "m", "middle")
+    b += text(780, 142, "6 + 5 = 11 rows", "h", "middle")
+    b += text(780, 176, "faster — no", "m", "middle")
+    b += text(780, 194, "duplicate check", "m", "middle")
+    b += text(780, 236, "same column count", "s", "middle") + text(780, 254, "on both sides!", "s", "middle")
+    write("set_ops.svg", 900, 300, b)
+
+
+def create_table():
+    b = text(30, 34, "Constraints guard the door · 约束就是门卫 · Ràng buộc là người gác cổng", "h")
+    b += '<rect class="card" x="30" y="56" width="340" height="176" rx="10"/>'
+    lines = [(0, "CREATE TABLE accounts ("), (1, "id      INTEGER PRIMARY KEY,"), (1, "email   TEXT NOT NULL UNIQUE,"),
+             (1, "balance REAL NOT NULL DEFAULT 0"), (1, "        CHECK (balance >= 0)"), (0, ");")]
+    for i, (ind, ln) in enumerate(lines):
+        b += text(46 + ind * 20, 86 + i * 26, ln, "code" if ind == 0 else "t", extra='xml:space="preserve"')
+    b += arrow(380, 144, 440, 144)
+    rows = [("'a@x.com'", "10"), ("'a@x.com'", "5"), (None, "1"), ("'b@x.com'", "-3"), ("'c@x.com'", "(none)")]
+    b += table(452, 64, ["email", "balance"], rows, [120, 80], "INSERT attempts",
+               row_cls={0: "ok", 1: "bad", 2: "bad", 3: "bad", 4: "ok"}, marks={0: "✓", 1: "✗", 2: "✗", 3: "✗", 4: "✓"})
+    why = ["", "UNIQUE", "NOT NULL", "CHECK", "DEFAULT 0"]
+    for i, w in enumerate(why):
+        if w:
+            b += text(690, 64 + HH + i * RH + 18, w, "s okt" if i == 4 else "s badt")
+    b += text(452, 64 + HH + 5 * RH + 26, "only valid rows get in → 2 rows", "m")
+    write("create_table.svg", 820, 260, b)
+
+
+def view_index_tx():
+    b = ""
+    # VIEW
+    b += text(30, 34, "VIEW", "h") + text(30, 54, "a saved SELECT", "m")
+    b += '<rect class="pill" x="30" y="66" width="250" height="40" rx="10"/>'
+    b += text(42, 84, "CREATE VIEW big_orders AS", "code") + text(42, 100, "SELECT … WHERE amount >= 1000", "t")
+    b += arrow(155, 110, 155, 136)
+    b += '<rect x="30" y="142" width="250" height="132" rx="10" class="card" stroke-dasharray="6 4"/>'
+    b += text(42, 164, "big_orders  (virtual table)", "s")
+    for i, (p_, a_) in enumerate([("Laptop", "6999"), ("Monitor", "3198"), ("Desk Chair", "1299"), ("Desk Chair", "1299")]):
+        b += text(42, 190 + i * 20, p_, "t") + text(268, 190 + i * 20, a_, "t", "end")
+    b += text(30, 296, "no data copied — re-runs every time", "m")
+    # INDEX
+    b += text(320, 34, "INDEX", "h") + text(320, 54, "WHERE customer_id = 2", "code")
+    b += text(320, 80, "without: SCAN", "s badt")
+    for i in range(12):
+        b += f'<rect x="{320 + i*20}" y="90" width="16" height="16" rx="3" class="{"g1" if i in (2, 4, 11) else "bad"}" opacity=".8"/>'
+    b += text(320, 124, "reads all 12 rows", "m")
+    b += text(320, 156, "with index: SEARCH", "s okt")
+    idx = [("1", "#1 #2 #9"), ("2", "#3 #5 #12"), ("3", "#4 #7"), ("4", "#6 #10"), ("5", "#8 #11")]
+    b += table(320, 166, ["customer_id", "rows"], idx, [100, 120], row_cls={1: "g1"})
+    b += text(320, 166 + HH + 5 * RH + 20, "sorted → jumps straight to 2", "m")
+    # TRANSACTION
+    b += text(600, 34, "TRANSACTION", "h") + text(600, 54, "all or nothing", "m")
+    b += pill(600, 66, 120, 28, "BEGIN")
+    b += arrow(660, 96, 660, 112)
+    b += '<rect class="warn" x="600" y="116" width="280" height="30" rx="8"/>' + text(612, 136, "UPDATE order 12 → cancelled", "t")
+    b += '<rect class="warn" x="600" y="152" width="280" height="30" rx="8"/>' + text(612, 172, "INSERT order 13 (pending)", "t")
+    b += arrow(680, 186, 640, 222) + arrow(800, 186, 840, 222)
+    b += '<rect class="ok" x="580" y="226" width="130" height="50" rx="10"/>' + text(645, 248, "COMMIT ✓", "code", "middle") + text(645, 266, "both saved", "m", "middle")
+    b += '<rect class="bad" x="770" y="226" width="130" height="50" rx="10"/>' + text(835, 248, "ROLLBACK ↺", "code", "middle") + text(835, 266, "neither happens", "m", "middle")
+    write("view_index_tx.svg", 920, 360, b)
+
+
+def project_budget():
+    b = text(30, 34, "Project 1 · Family expense book · 家庭记账本 · Sổ chi tiêu gia đình", "h")
+    b += er_box(30, 60, "members", "2 rows", [("id", "PK"), ("name", "UNIQUE")])
+    b += er_box(30, 190, "categories", "4 rows", [("id", "PK"), ("name", "UNIQUE"), ("budget", "step 4")])
+    b += er_box(400, 80, "expenses", "10 rows", [("id", "PK"), ("member_id", "FK"), ("category_id", "FK"), ("amount", "> 0"),
+                                                ("spent_on", "date"), ("note", "")], w=230)
+    b += '<path d="M400,141 C320,141 320,105 232,105" class="accs" marker-end="url(#arr)"/>'
+    b += '<path d="M400,163 C320,163 320,235 232,235" class="accs" marker-end="url(#arr)"/>'
+    b += text(680, 110, "who · what · how much · when", "s")
+    b += text(680, 140, "① CREATE TABLE ×3", "m") + text(680, 160, "② INSERT data", "m") + text(680, 180, "③ GROUP BY month", "m")
+    b += text(680, 200, "④ ALTER TABLE + budget", "m") + text(680, 220, "⑤ CREATE VIEW alerts", "m") + text(680, 240, "⑥ window: share %", "m")
+    write("project_budget.svg", 900, 300, b)
+
+
+def project_library():
+    b = text(30, 34, "Project 2 · Community library · 社区图书馆 · Thư viện cộng đồng", "h")
+    b += er_box(30, 70, "books", "5 rows", [("id", "PK"), ("title", ""), ("author", ""), ("year", "")])
+    b += er_box(340, 70, "loans", "7 rows", [("id", "PK"), ("book_id", "FK"), ("reader_id", "FK"), ("borrowed_on", ""), ("returned_on", "NULL = out")], w=240)
+    b += er_box(660, 70, "readers", "4 rows", [("id", "PK"), ("name", ""), ("joined_on", "")])
+    b += '<path d="M340,147 C290,147 290,115 232,115" class="accs" marker-end="url(#arr)"/>'
+    b += '<path d="M580,169 C620,169 620,115 658,115" class="accs" marker-end="url(#arr)"/>'
+    b += text(30, 250, "many-to-many: one book → many loans ← one reader", "s")
+    b += text(30, 274, "loans is the link table in the middle · loans 是中间表 · loans là bảng trung gian", "m")
+    write("project_library.svg", 900, 300, b)
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, subquery, case, cte, window, dml, chinook, chinook_sales, favicon):
+    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, subquery, case, cte, window, dml, functions, set_ops, create_table, view_index_tx,
+              chinook, chinook_sales, project_budget, project_library, favicon):
         f()

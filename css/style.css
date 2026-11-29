@@ -390,3 +390,9 @@ table.result td.num { text-align: right; }
 .error-help { padding: 10px 16px; font-size: 14.5px; line-height: 1.6; background: var(--warn-soft); border-top: 1px solid var(--border); }
 .error-help p { margin: 0; }
 .error-help p + p { margin-top: 8px; }
+.setup-box { margin: 0 0 10px; border: 1px dashed var(--border); border-radius: 10px; padding: 6px 12px; background: var(--surface-2); font-size: 14px; }
+.setup-box summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.setup-box pre.code { margin: 8px 0 4px; max-height: 260px; overflow: auto; }
+.data-wrap { margin: 6px 0 14px; border: 1px solid var(--border); border-radius: 10px; }
+.ex-prompt > b { display: block; margin-top: 10px; font-family: var(--mono); font-size: 14px; }
+.ex-prompt ul, .ex-prompt ol { margin: 8px 0; padding-left: 22px; }

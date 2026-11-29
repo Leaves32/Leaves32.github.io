@@ -103,6 +103,15 @@
       en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
+    step: { zh: "第 {n} 步", en: "Step {n}", vi: "Bước {n}" },
+    projects: { zh: "实战项目", en: "Projects", vi: "Dự án thực hành" },
+    projectsIntro: {
+      zh: "从一个<b>完全空白</b>的数据库开始，自己一步一步建表、录入数据、写查询，最后做出一个能用的小系统。每一步都会自动判题；每一步开始前，网站会先自动运行前面步骤的标准答案，所以就算前面哪一步没做对，也不会影响后面的步骤。",
+      en: "Start from a <b>completely empty</b> database and build a small working system yourself: create the tables, enter the data, write the queries. Every step is graded automatically. Before each step the site first runs the model answers of the earlier steps, so a mistake in one step never blocks the next.",
+      vi: "Bắt đầu từ một cơ sở dữ liệu <b>hoàn toàn trống</b> và tự xây một hệ thống nhỏ: tạo bảng, nhập dữ liệu, viết truy vấn. Mỗi bước đều được chấm tự động. Trước mỗi bước, trang web sẽ chạy đáp án mẫu của các bước trước, nên sai ở một bước cũng không làm hỏng các bước sau.",
+    },
+    setupDone: { zh: "📦 前面步骤的标准答案已自动运行（点开查看）", en: "📦 The model answers of the earlier steps already ran (tap to see)", vi: "📦 Đáp án mẫu của các bước trước đã được chạy (chạm để xem)" },
+    noTables: { zh: "这个数据库还是空的，一张表都没有——从 CREATE TABLE 开始吧！", en: "This database is still empty — no tables yet. Start with CREATE TABLE!", vi: "Cơ sở dữ liệu này vẫn trống — chưa có bảng nào. Hãy bắt đầu bằng CREATE TABLE!" },
     tables: { zh: "表结构", en: "Tables", vi: "Cấu trúc bảng" },
     schemaTip: {
       zh: "点表名或列名，会插入到光标位置。🔑 = 主键，→ = 关联到另一张表（JOIN 时用）。",
@@ -203,17 +212,19 @@
     return chinookPromise;
   }
 
-  function freshDb(dbName) {
-    if (dbName === "chinook") return new SQL.Database(chinookBytes);
-    const db = new SQL.Database();
-    db.run(SEED_SQL);
+  // dbName: undefined = company sample, "chinook" = real music store, "empty" = blank (projects).
+  // setup: SQL run first — for project steps, the model answers of the earlier steps.
+  function freshDb(dbName, setup) {
+    const db = dbName === "chinook" ? new SQL.Database(chinookBytes) : new SQL.Database();
+    if (!dbName) db.run(SEED_SQL);
+    if (setup) db.run(setup);
     return db;
   }
 
   // Runs one or more statements on a fresh db; returns the last result set
   // (or the result of checkSql when given, for INSERT/UPDATE/DELETE exercises).
-  function runSql(sql, checkSql, dbName) {
-    const db = freshDb(dbName);
+  function runSql(sql, checkSql, dbName, setup) {
+    const db = freshDb(dbName, setup);
     try {
       const res = db.exec(sql);
       let last = res.length ? res[res.length - 1] : { columns: [], values: [] };
@@ -274,10 +285,10 @@
 
   // ---------- study tools: table structure, shortcut keys, friendly errors ----------
   const schemaCache = {};
-  function getSchema(dbName) {
-    const k = dbName || "company";
+  function getSchema(dbName, setup) {
+    const k = (dbName || "company") + "|" + (setup || "");
     if (schemaCache[k]) return schemaCache[k];
-    const db = freshDb(dbName);
+    const db = freshDb(dbName, setup);
     try {
       const first = (sql) => { const r = db.exec(sql); return r.length ? r[0].values : []; };
       const q = (name) => "'" + name.replace(/'/g, "''") + "'";
@@ -291,8 +302,10 @@
     } finally { db.close(); }
   }
 
-  function schemaHtml(dbName) {
-    return '<p class="schema-tip">' + t("schemaTip") + "</p>" + getSchema(dbName).map((tb) =>
+  function schemaHtml(dbName, setup) {
+    const tables = getSchema(dbName, setup);
+    if (!tables.length) return '<p class="schema-tip">' + t("noTables") + "</p>";
+    return '<p class="schema-tip">' + t("schemaTip") + "</p>" + tables.map((tb) =>
       '<div class="schema-table"><button type="button" class="sch-t" data-ins="' + esc(tb.name) + '" data-kind="id">' + esc(tb.name) + '</button><span class="sch-cols">' +
       tb.cols.map((col) => '<button type="button" data-ins="' + esc(col.c) + '" data-kind="id" title="' + esc(col.type || "") + '">' + esc(col.c) +
         (col.pk ? " 🔑" : "") + (col.fk ? ' <i>→ ' + esc(col.fk) + "</i>" : "") + "</button>").join("") + "</span></div>").join("");
@@ -326,7 +339,7 @@
     ed.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  function wireTools(scope, ed, getDb) {
+  function wireTools(scope, ed, getDb, setup) {
     const panel = $(".schema-panel", scope), btn = $('[data-tool="schema"]', scope);
     // keep the phone keyboard open: don't let taps on helper buttons steal focus from the editor
     const keep = (e) => { if (e.target.closest("[data-ins]")) e.preventDefault(); };
@@ -338,7 +351,7 @@
     btn.onclick = () => {
       const open = panel.classList.toggle("hidden") === false;
       btn.classList.toggle("active", open);
-      if (open && !panel.dataset.db) withDb(panel, () => { panel.innerHTML = schemaHtml(getDb()); panel.dataset.db = getDb() || "company"; }, getDb());
+      if (open && !panel.dataset.db) withDb(panel, () => { panel.innerHTML = schemaHtml(getDb(), setup); panel.dataset.db = getDb() || "company"; }, getDb());
     };
   }
   const resetTools = (scope) => {
@@ -406,6 +419,7 @@
     h += link("#/sql", r.page === "sql", "◎", t("courseHome"));
     LESSONS.forEach((l, i) => {
       if (l.db === "chinook" && (i === 0 || LESSONS[i - 1].db !== "chinook")) h += "<h4>" + t("realDb") + "</h4>";
+      if (l.project && (i === 0 || !LESSONS[i - 1].project)) h += "<h4>" + t("projects") + "</h4>";
       h += link("#/lesson/" + l.id, r.id === l.id && r.page === "lesson", i + 1, esc(L(l.title)), '<span class="done-dots">' + dots(l) + "</span>");
     });
     h += link("#/playground", r.page === "playground", "▶", t("playground"));
@@ -782,6 +796,11 @@
     if (firstReal) {
       h += "<h2>" + t("realDb") + "</h2><p>" + t("realIntro") + '</p><p><a class="btn primary" href="#/lesson/' + firstReal.id + '">' + esc(L(firstReal.title)) + " →</a></p>";
     }
+    const projects = LESSONS.filter((l) => l.project);
+    if (projects.length) {
+      h += "<h2>" + t("projects") + "</h2><p>" + t("projectsIntro") + '</p><div class="btn-row">' +
+        projects.map((l) => '<a class="btn primary" href="#/lesson/' + l.id + '">' + esc(L(l.title)) + " →</a>").join("") + "</div>";
+    }
     h += '<p class="footer">' + t("inBrowser") + "</p></div>";
     $("#content").innerHTML = h;
   }
@@ -842,8 +861,9 @@
       const key = exKey(lesson, i);
       h += '<div class="exercise' + (solved[key] ? " solved" : "") + '" data-i="' + i + '">' +
         '<div class="ex-head"><span class="ex-badge">' + (idx + 1) + "." + (i + 1) + '</span><span class="ex-title">' + esc(L(ex.title)) +
-        '</span><span class="ex-level">' + t(UI.level[i + 1]) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
-        '<div class="ex-body"><p class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</p>" +
+        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
+        '<div class="ex-body"><div class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</div>" +
+        (ex.setup ? '<details class="setup-box"><summary>' + t("setupDone") + "</summary>" + codeBlock(ex.setup) + "</details>" : "") +
         toolsHtml() + '<textarea class="editor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>' +
         '<div class="btn-row"><button class="btn" data-act="run">▶ ' + t("run") + '</button><button class="btn primary" data-act="check">' + t("check") +
         '</button><button class="btn ghost" data-act="hint">💡 ' + t("hint") + '</button><button class="btn ghost" data-act="sol">📖 ' + t("showSol") +
@@ -862,7 +882,8 @@
     c.querySelectorAll("[data-try]").forEach((btn) => {
       const si = btn.dataset.try;
       const out = c.querySelector('[data-out="' + si + '"]');
-      btn.onclick = () => withDb(out, () => (out.innerHTML = tableHtml(runSql(lesson.sections[si].example.sql, null, dbName))), dbName);
+      const exm = lesson.sections[si].example;
+      btn.onclick = () => withDb(out, () => (out.innerHTML = tableHtml(runSql(exm.sql, null, dbName, exm.setup))), dbName);
     });
 
     c.querySelectorAll(".exercise").forEach((box) => {
@@ -873,11 +894,12 @@
       ed.value = store.get(draftKey, starter);
       ed.addEventListener("input", () => store.set(draftKey, ed.value));
 
-      const run = () => withDb(out, () => { fb.classList.add("hidden"); out.innerHTML = tableHtml(runSql(ed.value, ex.check, dbName)); }, dbName);
+      const setup = ex.setup;
+      const run = () => withDb(out, () => { fb.classList.add("hidden"); out.innerHTML = tableHtml(runSql(ed.value, ex.check, dbName, setup)); }, dbName);
       const check = () => withDb(out, () => {
         if (!ed.value.replace(/--[^\n]*/g, "").trim()) { fb.className = "feedback bad"; fb.textContent = t("emptyInput"); return; }
-        const user = runSql(ed.value, ex.check, dbName);
-        const r = compare(user, runSql(ex.solution, ex.check, dbName), ex.ordered);
+        const user = runSql(ed.value, ex.check, dbName, setup);
+        const r = compare(user, runSql(ex.solution, ex.check, dbName, setup), ex.ordered);
         out.innerHTML = tableHtml(user);
         fb.className = "feedback " + (r.ok ? "ok" : "bad");
         fb.textContent = r.msg;
@@ -888,7 +910,7 @@
         }
       }, dbName);
       wireEditor(ed, run);
-      wireTools($(".ex-body", box), ed, () => dbName);
+      wireTools($(".ex-body", box), ed, () => dbName, setup);
       box.querySelector('[data-act="run"]').onclick = run;
       box.querySelector('[data-act="check"]').onclick = check;
       box.querySelector('[data-act="hint"]').onclick = () => $(".hint-box", box).classList.toggle("hidden");
@@ -901,7 +923,7 @@
         let s = "<h5>" + t("answerSql") + "</h5>" + codeBlock(ex.solution);
         if (ex.figure) s += figure(ex.figure, ex.figCaption || "");
         s += "<h5>" + t("howItWorks") + '</h5><ol class="steps">' + L(ex.steps).map((x) => "<li>" + x + "</li>").join("") + "</ol>";
-        s += "<h5>" + (ex.check ? t("afterCheck") : t("expected")) + '</h5><div class="ex-output">' + tableHtml(runSql(ex.solution, ex.check, dbName)) + "</div>";
+        s += "<h5>" + (ex.check ? t("afterCheck") : t("expected")) + '</h5><div class="ex-output">' + tableHtml(runSql(ex.solution, ex.check, dbName, setup)) + "</div>";
         sol.innerHTML = s;
       }, dbName);
     });

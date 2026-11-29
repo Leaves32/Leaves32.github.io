@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" font-family="system-ui,sans-serif"><style>
+.bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1}
+.hdr{fill:#e0e7ff}.t{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1e293b}
+.th{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#3730a3}
+.h{font:700 15px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#0f172a}
+.s{font:600 13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#334155}
+.m{font:12px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#64748b}
+.code{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#4338ca}
+.ok{fill:#dcfce7}.bad{fill:#fee2e2}.warn{fill:#fef3c7}.colhl{fill:#c7d2fe;opacity:.45}
+.okt{fill:#15803d}.badt{fill:#b91c1c}.null{fill:#94a3b8;font-style:italic}
+.acc{fill:#4f46e5}.accs{stroke:#4f46e5;fill:none;stroke-width:2}.ln{stroke:#94a3b8;stroke-width:1.5;fill:none}
+.g1{fill:#dbeafe}.g2{fill:#fef3c7}.g3{fill:#dcfce7}.g4{fill:#fce7f3}
+.pill{fill:#eef2ff;stroke:#a5b4fc}.dim{opacity:.35}.cut{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}
+.vfill{fill:#a5b4fc}.vline{fill:none;stroke:#4338ca;stroke-width:2}.wt{fill:#fff}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0f172a}.card{fill:#1e293b;stroke:#334155}.hdr{fill:#312e81}
+.t{fill:#e2e8f0}.th{fill:#c7d2fe}.h{fill:#f1f5f9}.s{fill:#cbd5e1}.m{fill:#94a3b8}.code{fill:#a5b4fc}
+.ok{fill:#14532d}.bad{fill:#7f1d1d}.warn{fill:#713f12}.colhl{fill:#4338ca;opacity:.35}
+.okt{fill:#4ade80}.badt{fill:#f87171}.null{fill:#64748b}
+.acc{fill:#a5b4fc}.accs{stroke:#a5b4fc}.ln{stroke:#64748b}
+.g1{fill:#1e3a8a}.g2{fill:#713f12}.g3{fill:#14532d}.g4{fill:#831843}
+.pill{fill:#1e1b4b;stroke:#4338ca}.cut{stroke:#f87171}.vfill{fill:#4338ca}.vline{stroke:#a5b4fc}.wt{fill:#0f172a}}
+</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs><rect class="bg" width="900" height="300" rx="0"/><text x="30" y="34" class="h" text-anchor="start" >Project 2 · Community library · 社区图书馆 · Thư viện cộng đồng</text><rect class="card" x="30" y="70" width="200" height="122" rx="10"/><path class="hdr" d="M40,70 h180 a10,10 0 0 1 10,10 v24 h-200 v-24 a10,10 0 0 1 10,-10z"/><text x="42" y="93" class="h" text-anchor="start" >books</text><text x="218" y="93" class="m" text-anchor="end" >5 rows</text><text x="42" y="120" class="t" text-anchor="start" >id</text><text x="218" y="120" class="th" text-anchor="end" >PK</text><text x="42" y="142" class="t" text-anchor="start" >title</text><text x="42" y="164" class="t" text-anchor="start" >author</text><text x="42" y="186" class="t" text-anchor="start" >year</text><rect class="card" x="340" y="70" width="240" height="144" rx="10"/><path class="hdr" d="M350,70 h220 a10,10 0 0 1 10,10 v24 h-240 v-24 a10,10 0 0 1 10,-10z"/><text x="352" y="93" class="h" text-anchor="start" >loans</text><text x="568" y="93" class="m" text-anchor="end" >7 rows</text><text x="352" y="120" class="t" text-anchor="start" >id</text><text x="568" y="120" class="th" text-anchor="end" >PK</text><text x="352" y="142" class="t" text-anchor="start" >book_id</text><text x="568" y="142" class="th" text-anchor="end" >FK</text><text x="352" y="164" class="t" text-anchor="start" >reader_id</text><text x="568" y="164" class="th" text-anchor="end" >FK</text><text x="352" y="186" class="t" text-anchor="start" >borrowed_on</text><text x="352" y="208" class="t" text-anchor="start" >returned_on</text><text x="568" y="208" class="th" text-anchor="end" >NULL = out</text><rect class="card" x="660" y="70" width="200" height="100" rx="10"/><path class="hdr" d="M670,70 h180 a10,10 0 0 1 10,10 v24 h-200 v-24 a10,10 0 0 1 10,-10z"/><text x="672" y="93" class="h" text-anchor="start" >readers</text><text x="848" y="93" class="m" text-anchor="end" >4 rows</text><text x="672" y="120" class="t" text-anchor="start" >id</text><text x="848" y="120" class="th" text-anchor="end" >PK</text><text x="672" y="142" class="t" text-anchor="start" >name</text><text x="672" y="164" class="t" text-anchor="start" >joined_on</text><path d="M340,147 C290,147 290,115 232,115" class="accs" marker-end="url(#arr)"/><path d="M580,169 C620,169 620,115 658,115" class="accs" marker-end="url(#arr)"/><text x="30" y="250" class="s" text-anchor="start" >many-to-many: one book → many loans ← one reader</text><text x="30" y="274" class="m" text-anchor="start" >loans is the link table in the middle · loans 是中间表 · loans là bảng trung gian</text></svg>

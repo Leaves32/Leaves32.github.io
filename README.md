@@ -3,8 +3,9 @@
 我们家的博客 · Our family blog · Blog gia đình — 中文 / English / Tiếng Việt
 
 A static site (no build step) hosted on GitHub Pages. It has a family post feed and a
-**SQL course**: 15 illustrated lessons (the last two on the real Chinook database), each with
-3 exercises that run in the browser (SQLite via [sql.js](https://sql.js.org)) with automatic
+**SQL course**: 19 illustrated lessons (two of them on the real Chinook database) with 3 exercises
+each, plus 2 projects where the learner builds a database from an empty file step by step —
+69 exercises in all. Everything runs in the browser (SQLite via [sql.js](https://sql.js.org)) with automatic
 grading and step-by-step solutions.
 
 Family members can also **post, upload photos/videos and comment right on the website** once the
@@ -58,7 +59,8 @@ git add -A && git commit -m "New post" && git push
 | `supabase/setup.sql` | Tables, security rules and photo storage for the live posting database |
 | `js/app.js` | Routing, language switch, SQL runner, exercise grading, sign-in / posting / comments |
 | `js/db.js` | Sample database used by the SQL course |
-| `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi); `lessons-4.js` uses the real database |
+| `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi); `lessons-5.js` uses the real database, `lessons-6.js` holds the two projects |
+| `js/sql-help.js` | Friendly explanations for common SQLite errors |
 | `data/chinook.sqlite` | Real practice database — [Chinook](https://github.com/lerocha/chinook-database) by Luis Rocha, MIT license (`data/CHINOOK_LICENSE.md`) |
 | `images/*.svg` | Lesson diagrams — regenerate with `python3 tools/make_diagrams.py` |
 | `images/posts/` | Photos and videos for posts |

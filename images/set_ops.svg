@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" font-family="system-ui,sans-serif"><style>
+.bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1}
+.hdr{fill:#e0e7ff}.t{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1e293b}
+.th{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#3730a3}
+.h{font:700 15px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#0f172a}
+.s{font:600 13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#334155}
+.m{font:12px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#64748b}
+.code{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#4338ca}
+.ok{fill:#dcfce7}.bad{fill:#fee2e2}.warn{fill:#fef3c7}.colhl{fill:#c7d2fe;opacity:.45}
+.okt{fill:#15803d}.badt{fill:#b91c1c}.null{fill:#94a3b8;font-style:italic}
+.acc{fill:#4f46e5}.accs{stroke:#4f46e5;fill:none;stroke-width:2}.ln{stroke:#94a3b8;stroke-width:1.5;fill:none}
+.g1{fill:#dbeafe}.g2{fill:#fef3c7}.g3{fill:#dcfce7}.g4{fill:#fce7f3}
+.pill{fill:#eef2ff;stroke:#a5b4fc}.dim{opacity:.35}.cut{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}
+.vfill{fill:#a5b4fc}.vline{fill:none;stroke:#4338ca;stroke-width:2}.wt{fill:#fff}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0f172a}.card{fill:#1e293b;stroke:#334155}.hdr{fill:#312e81}
+.t{fill:#e2e8f0}.th{fill:#c7d2fe}.h{fill:#f1f5f9}.s{fill:#cbd5e1}.m{fill:#94a3b8}.code{fill:#a5b4fc}
+.ok{fill:#14532d}.bad{fill:#7f1d1d}.warn{fill:#713f12}.colhl{fill:#4338ca;opacity:.35}
+.okt{fill:#4ade80}.badt{fill:#f87171}.null{fill:#64748b}
+.acc{fill:#a5b4fc}.accs{stroke:#a5b4fc}.ln{stroke:#64748b}
+.g1{fill:#1e3a8a}.g2{fill:#713f12}.g3{fill:#14532d}.g4{fill:#831843}
+.pill{fill:#1e1b4b;stroke:#4338ca}.cut{stroke:#f87171}.vfill{fill:#4338ca}.vline{stroke:#a5b4fc}.wt{fill:#0f172a}}
+</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs><rect class="bg" width="900" height="300" rx="0"/><text x="30" y="34" class="code" text-anchor="start" >A = SELECT city FROM customers     B = SELECT location FROM departments</text><circle cx="106" cy="110" r="38" class="vfill"/><circle cx="154" cy="110" r="38" class="vfill"/><circle cx="106" cy="110" r="38" class="vline"/><circle cx="154" cy="110" r="38" class="vline"/><text x="88" y="115" class="s" text-anchor="middle" >A</text><text x="172" y="115" class="s" text-anchor="middle" >B</text><text x="130" y="172" class="code" text-anchor="middle" >A UNION B</text><text x="130" y="196" class="t" text-anchor="middle" >Beijing</text><text x="130" y="216" class="t" text-anchor="middle" >Hangzhou</text><text x="130" y="236" class="t" text-anchor="middle" >Shanghai</text><text x="130" y="256" class="t" text-anchor="middle" >Shenzhen</text><text x="130" y="282" class="m" text-anchor="middle" >4 rows, no duplicates</text><path class="vfill" d="M350,80.54 A38,38 0 0 1 350,139.46 A38,38 0 0 1 350,80.54 Z"/><circle cx="326" cy="110" r="38" class="vline"/><circle cx="374" cy="110" r="38" class="vline"/><text x="308" y="115" class="s" text-anchor="middle" >A</text><text x="392" y="115" class="s" text-anchor="middle" >B</text><text x="350" y="172" class="code" text-anchor="middle" >A INTERSECT B</text><text x="350" y="196" class="t" text-anchor="middle" >Beijing</text><text x="350" y="216" class="t" text-anchor="middle" >Shanghai</text><text x="350" y="236" class="t" text-anchor="middle" >Shenzhen</text><text x="350" y="282" class="m" text-anchor="middle" >in both</text><circle cx="546" cy="110" r="38" class="vfill"/><path class="bg" d="M570,80.54 A38,38 0 0 1 570,139.46 A38,38 0 0 1 570,80.54 Z"/><circle cx="546" cy="110" r="38" class="vline"/><circle cx="594" cy="110" r="38" class="vline"/><text x="528" y="115" class="s" text-anchor="middle" >A</text><text x="612" y="115" class="s" text-anchor="middle" >B</text><text x="570" y="172" class="code" text-anchor="middle" >A EXCEPT B</text><text x="570" y="196" class="t" text-anchor="middle" >Hangzhou</text><text x="570" y="282" class="m" text-anchor="middle" >in A, not in B</text><rect class="warn" x="680" y="64" width="200" height="200" rx="12" opacity=".6"/><text x="780" y="92" class="code" text-anchor="middle" >A UNION ALL B</text><text x="780" y="120" class="m" text-anchor="middle" >keeps duplicates:</text><text x="780" y="142" class="h" text-anchor="middle" >6 + 5 = 11 rows</text><text x="780" y="176" class="m" text-anchor="middle" >faster — no</text><text x="780" y="194" class="m" text-anchor="middle" >duplicate check</text><text x="780" y="236" class="s" text-anchor="middle" >same column count</text><text x="780" y="254" class="s" text-anchor="middle" >on both sides!</text></svg>
