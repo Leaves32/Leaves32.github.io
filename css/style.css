@@ -399,3 +399,12 @@ table.result td.num { text-align: right; }
 table.result.cheat td { white-space: normal; font-family: var(--font); font-size: 14px; vertical-align: top; }
 table.result.cheat td:nth-child(2) { min-width: 200px; }
 table.result.cheat td:first-child { text-align: center; font-weight: 600; }
+@media (max-width: 600px) {
+  table.result.cheat thead { display: none; }
+  table.result.cheat tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.result.cheat tr:last-child { border-bottom: 0; }
+  table.result.cheat td { display: block; border: 0; padding: 3px 0; min-width: 0 !important; }
+  table.result.cheat td:first-child { display: inline-block; min-width: 26px !important; padding: 1px 8px; border-radius: 6px;
+    background: var(--accent); color: #fff; font-size: 12px; }
+}
+@media (max-width: 600px) and (prefers-color-scheme: dark) { table.result.cheat td:first-child { color: #0b1020; } }
