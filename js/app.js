@@ -103,6 +103,59 @@
       en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
+    // live posting (Supabase)
+    newPost: { zh: "写文章", en: "New post", vi: "Viết bài" },
+    signIn: { zh: "家人登录", en: "Family sign-in", vi: "Gia đình đăng nhập" },
+    signOut: { zh: "退出登录", en: "Sign out", vi: "Đăng xuất" },
+    email: { zh: "邮箱", en: "Email", vi: "Email" },
+    password: { zh: "密码", en: "Password", vi: "Mật khẩu" },
+    signInBtn: { zh: "登录", en: "Sign in", vi: "Đăng nhập" },
+    loginIntro: {
+      zh: "只有家人可以发文章和留言，所有人都可以阅读。账号由网站管理员创建，忘记密码请找管理员。",
+      en: "Only family can post and comment; everyone can read. Accounts are created by the site admin — ask them if you forget your password.",
+      vi: "Chỉ người trong gia đình mới được đăng bài và bình luận; ai cũng đọc được. Tài khoản do quản trị viên tạo — quên mật khẩu thì hỏi quản trị viên.",
+    },
+    loginFail: { zh: "邮箱或密码不对，请再试一次。", en: "Wrong email or password — please try again.", vi: "Sai email hoặc mật khẩu — vui lòng thử lại." },
+    notFamily: {
+      zh: "这个账号不在家人名单里，暂时不能发文章。请让管理员把你的邮箱加进去。",
+      en: "This account isn't on the family list yet, so it can't post. Ask the admin to add your email.",
+      vi: "Tài khoản này chưa có trong danh sách gia đình nên chưa thể đăng bài. Hãy nhờ quản trị viên thêm email của bạn.",
+    },
+    signedInAs: { zh: "已登录：{name}", en: "Signed in as {name}", vi: "Đã đăng nhập: {name}" },
+    langHint: {
+      zh: "至少用一种语言写标题；其他语言可以留空，读者会看到你写的那种语言。",
+      en: "Write a title in at least one language. Leave the others empty and readers will see the language you wrote.",
+      vi: "Viết tiêu đề bằng ít nhất một ngôn ngữ. Có thể bỏ trống các ngôn ngữ khác, người đọc sẽ thấy ngôn ngữ bạn đã viết.",
+    },
+    fTitle: { zh: "标题", en: "Title", vi: "Tiêu đề" },
+    fSummary: { zh: "摘要（可选）", en: "Summary (optional)", vi: "Tóm tắt (không bắt buộc)" },
+    fBody: { zh: "正文", en: "Text", vi: "Nội dung" },
+    fTags: { zh: "标签", en: "Tags", vi: "Thẻ" },
+    fMedia: { zh: "照片和视频", en: "Photos & videos", vi: "Ảnh & video" },
+    mediaHint: {
+      zh: "照片会自动缩小并去掉位置信息。每个视频最大 50 MB。",
+      en: "Photos are shrunk automatically and their location data is removed. Each video can be up to 50 MB.",
+      vi: "Ảnh được tự động thu nhỏ và xóa thông tin vị trí. Mỗi video tối đa 50 MB.",
+    },
+    publish: { zh: "发布", en: "Publish", vi: "Đăng bài" },
+    uploading: { zh: "正在上传 {a}/{b}…", en: "Uploading {a}/{b}…", vi: "Đang tải lên {a}/{b}…" },
+    publishing: { zh: "正在发布…", en: "Publishing…", vi: "Đang đăng…" },
+    needTitle: { zh: "请至少用一种语言写一个标题。", en: "Please write a title in at least one language.", vi: "Hãy viết tiêu đề bằng ít nhất một ngôn ngữ." },
+    tooBig: { zh: "“{name}” 超过 50 MB，请先剪短或压缩。", en: "“{name}” is over 50 MB — please trim or compress it first.", vi: "“{name}” lớn hơn 50 MB — hãy cắt ngắn hoặc nén trước." },
+    publishFail: { zh: "发布失败：{msg}", en: "Couldn't publish: {msg}", vi: "Không đăng được: {msg}" },
+    byAuthor: { zh: "作者：{name}", en: "By {name}", vi: "Tác giả: {name}" },
+    deletePost: { zh: "删除这篇文章", en: "Delete this post", vi: "Xóa bài viết này" },
+    confirmDelete: { zh: "确定删除这篇文章和里面的照片视频吗？删除后无法恢复。", en: "Delete this post and its photos and videos? This can't be undone.", vi: "Xóa bài viết này cùng ảnh và video? Không thể hoàn tác." },
+    comments: { zh: "留言", en: "Comments", vi: "Bình luận" },
+    noComments: { zh: "还没有留言。", en: "No comments yet.", vi: "Chưa có bình luận nào." },
+    writeComment: { zh: "写下你的留言…", en: "Write a comment…", vi: "Viết bình luận…" },
+    send: { zh: "发送", en: "Send", vi: "Gửi" },
+    loginToComment: { zh: "家人登录后可以留言", en: "Family can sign in to comment", vi: "Gia đình đăng nhập để bình luận" },
+    del: { zh: "删除", en: "Delete", vi: "Xóa" },
+    confirmDelComment: { zh: "删除这条留言？", en: "Delete this comment?", vi: "Xóa bình luận này?" },
+    loading: { zh: "加载中…", en: "Loading…", vi: "Đang tải…" },
+    notFound: { zh: "找不到这篇文章，可能已经被删除了。", en: "This post can't be found — it may have been deleted.", vi: "Không tìm thấy bài viết — có thể đã bị xóa." },
+    liveError: { zh: "暂时连不上家庭数据库，请稍后再试。", en: "Can't reach the family database right now — please try again later.", vi: "Hiện không kết nối được cơ sở dữ liệu gia đình — vui lòng thử lại sau." },
     footer: { zh: "用 ❤️ 制作 · 中文 / English / Tiếng Việt", en: "Made with ❤️ · 中文 / English / Tiếng Việt", vi: "Làm bằng ❤️ · 中文 / English / Tiếng Việt" },
   };
 
@@ -113,7 +166,7 @@
   let lang = store.get("lang", null);
   if (!LANGS.includes(lang)) lang = detect();
 
-  const L = (obj) => (obj == null ? "" : typeof obj === "string" ? obj : obj[lang] ?? obj.en ?? obj.zh);
+  const L = (obj) => (obj == null ? "" : typeof obj === "string" ? obj : obj[lang] ?? obj.en ?? obj.zh ?? obj.vi ?? "");
   const t = (key, vars) => {
     let s = L(typeof key === "string" ? UI[key] : key);
     if (vars) for (const k in vars) s = s.replace("{" + k + "}", vars[k]);
@@ -239,7 +292,9 @@
   function markSolved(key) { solved[key] = true; store.set("solved", solved); renderChrome(); }
   const solvedCount = () => Object.keys(solved).filter((k) => solved[k]).length;
   const dots = (lesson) => lesson.exercises.map((_, i) => '<i class="' + (solved[exKey(lesson, i)] ? "on" : "") + '"></i>').join("");
-  const sortedPosts = () => [...POSTS].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const allPosts = () => POSTS.concat(remotePosts);
+  const findPost = (id) => allPosts().find((p) => p.id === id);
+  const sortedPosts = () => allPosts().sort((a, b) => { const x = a.ts || a.date, y = b.ts || b.date; return x < y ? 1 : x > y ? -1 : 0; });
 
   // ---------- chrome: sidebar, header ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -254,6 +309,7 @@
       '<a href="' + href + '" class="' + (active ? "active" : "") + '"><span class="num">' + icon + "</span><span>" + label + "</span>" + (extra || "") + "</a>";
     let h = link("#/", r.page === "home", "⌂", t("home"));
     h += link("#/posts", r.page === "posts" || r.page === "post", "✎", t("posts"));
+    if (live) h += link("#/new", r.page === "new" || r.page === "login", "+", t("newPost"));
     h += "<h4>" + t("sqlCourse") + "</h4>";
     h += link("#/sql", r.page === "sql", "◎", t("courseHome"));
     LESSONS.forEach((l, i) => {
@@ -268,8 +324,9 @@
   function currentRoute() {
     const [page, id] = location.hash.replace(/^#\/?/, "").split("/");
     if (page === "lesson" && LESSONS.some((l) => l.id === id)) return { page, id };
-    if (page === "post" && POSTS.some((p) => p.id === id)) return { page, id };
+    if (page === "post" && id) return { page, id };
     if (["posts", "sql", "playground"].includes(page)) return { page };
+    if (live && (page === "login" || page === "new")) return { page };
     return { page: "home" };
   }
 
@@ -278,7 +335,9 @@
     renderChrome();
     const titleBits = [L(SITE.title)];
     if (r.page === "lesson") { const l = LESSONS.find((x) => x.id === r.id); renderLesson(l); titleBits.unshift(L(l.title)); }
-    else if (r.page === "post") { const p = POSTS.find((x) => x.id === r.id); renderPost(p); titleBits.unshift(L(p.title)); }
+    else if (r.page === "post") { const p = findPost(r.id); if (p) { renderPost(p); titleBits.unshift(L(p.title)); } else renderMissing(); }
+    else if (r.page === "login") { renderLogin(); titleBits.unshift(t("signIn")); }
+    else if (r.page === "new") { renderNewPost(); titleBits.unshift(t("newPost")); }
     else if (r.page === "posts") { renderPosts(); titleBits.unshift(t("posts")); }
     else if (r.page === "sql") { renderCourse(); titleBits.unshift(t("sqlCourse")); }
     else if (r.page === "playground") { renderPlayground(); titleBits.unshift(t("playground")); }
@@ -320,9 +379,257 @@
 
   const tagChips = (p) => '<span class="tags">' + (p.tags || []).map((g) => '<span class="tag">' + esc(L(TAGS[g] || g)) + "</span>").join("") + "</span>";
   const postItem = (p) =>
-    '<a class="post-item' + (p.cover ? " has-cover" : "") + '" href="#/post/' + p.id + '">' + (p.cover ? '<img class="post-thumb" src="' + p.cover + '" alt="" loading="lazy">' : "") +
+    '<a class="post-item' + (p.cover ? " has-cover" : "") + '" href="#/post/' + p.id + '">' + (p.cover ? '<img class="post-thumb" src="' + esc(p.cover) + '" alt="" loading="lazy">' : "") +
     '<div><div class="post-meta">' + fmtDate(p.date) + tagChips(p) + "</div><h3>" +
     esc(L(p.title)) + "</h3><p>" + esc(L(p.summary)) + '</p><span class="more">' + t("readMore") + "</span></div></a>";
+
+  // ---------- live posting database (Supabase; off until js/config.js is filled in) ----------
+  const CFG = (typeof FAMILY_DB !== "undefined" && FAMILY_DB) || {};
+  const live = !!(CFG.url && CFG.key);
+  const SB_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  const MAX_VIDEO = 50 * 1024 * 1024;
+  let sb = null;                 // Supabase client
+  let me = null;                 // { id, email, name } — name is null when not on the family list
+  let authKnown = !live;
+  let remotePosts = [];
+  let remoteState = live ? "loading" : "off";   // loading | ready | error | off
+  let loginNext = "#/new";
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const localDate = (iso) => { const d = new Date(iso); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+  const fmtDateTime = (iso) => {
+    try { return new Date(iso).toLocaleString({ zh: "zh-CN", en: "en-US", vi: "vi-VN" }[lang], { dateStyle: "medium", timeStyle: "short" }); }
+    catch (e) { return iso; }
+  };
+  const mediaUrl = (path) => CFG.url.replace(/\/+$/, "") + "/storage/v1/object/public/media/" + String(path).split("/").map(encodeURIComponent).join("/");
+  // plain text → safe HTML paragraphs, with clickable links
+  const textHtml = (s) => esc(s || "").split(/\n{2,}/).filter((x) => x.trim()).map((para) =>
+    "<p>" + para.replace(/https?:\/\/[^\s<]+/g, (u) => '<a href="' + u + '" target="_blank" rel="noopener">' + u + "</a>").replace(/\n/g, "<br>") + "</p>").join("");
+  const pickLangs = (obj) => { const o = {}; LANGS.forEach((k) => { const v = obj && typeof obj[k] === "string" ? obj[k].trim() : ""; if (v) o[k] = v; }); return o; };
+
+  function fromRow(r) {
+    const media = (Array.isArray(r.media) ? r.media : []).filter((m) => m && (m.type === "image" || m.type === "video") && typeof m.path === "string");
+    const img = media.find((m) => m.type === "image");
+    const body = pickLangs(r.body);
+    let summary = pickLangs(r.summary);
+    if (!Object.keys(summary).length) {
+      for (const k in body) { const txt = body[k].replace(/\s+/g, " "); summary[k] = txt.length > 120 ? txt.slice(0, 120) + "…" : txt; }
+    }
+    return {
+      id: "db-" + r.id, rowId: r.id, remote: true, date: localDate(r.created_at), ts: r.created_at,
+      authorId: r.author_id, authorName: r.author_name, tags: Array.isArray(r.tags) ? r.tags : [],
+      cover: img ? mediaUrl(img.path) : null, title: pickLangs(r.title), summary, body, media,
+    };
+  }
+
+  const loadScript = (src) => new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+
+  async function refreshMe() {
+    const { data } = await sb.auth.getSession();
+    const u = data && data.session && data.session.user;
+    if (!u) { me = null; return; }
+    const { data: name, error } = await sb.rpc("family_name");
+    if (error) console.error(error);
+    me = { id: u.id, email: u.email, name: name || null };
+  }
+
+  async function loadRemote() {
+    try {
+      await loadScript(SB_JS);
+      sb = window.supabase.createClient(CFG.url, CFG.key);
+    } catch (e) { console.error(e); remoteState = "error"; authKnown = true; render(); return; }
+    try { await refreshMe(); } catch (e) { console.error(e); }
+    authKnown = true;
+    const { data, error } = await sb.from("posts").select("*").order("created_at", { ascending: false }).limit(300);
+    if (error) { console.error(error); remoteState = "error"; }
+    else { remotePosts = data.map(fromRow); remoteState = "ready"; }
+    const pg = currentRoute().page;
+    if (["home", "posts", "post", "new", "login"].includes(pg)) render(); else renderChrome();
+  }
+
+  // Re-encode photos as JPEG ≤1600px: smaller files, and it drops EXIF (incl. GPS location).
+  async function shrinkImage(file) {
+    if (/gif$/i.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+      return blob || file;
+    } catch (e) { console.warn("could not shrink", file.name, e); return file; }
+  }
+
+  function renderLogin() {
+    const c = $("#content");
+    if (!authKnown) { c.innerHTML = '<p class="loading">' + t("loading") + "</p>"; return; }
+    if (remoteState === "error" && !sb) { c.innerHTML = '<div class="article narrow"><div class="callout warn">' + t("liveError") + "</div></div>"; return; }
+    if (me && me.name) { location.replace(loginNext); return; }
+    let h = '<div class="article narrow"><div class="eyebrow">FAMILY</div><h1>' + t("signIn") + '</h1><p class="lede">' + t("loginIntro") + "</p>";
+    if (me && !me.name) {
+      h += '<div class="callout warn">' + t("notFamily") + '</div><p class="muted">' + esc(me.email || "") + '</p><button class="btn" id="signOutBtn">' + t("signOut") + "</button>";
+    } else {
+      h += '<form class="form" id="loginForm"><label>' + t("email") + '<input type="email" name="email" required autocomplete="username"></label>' +
+        "<label>" + t("password") + '<input type="password" name="password" required autocomplete="current-password"></label>' +
+        '<div class="btn-row"><button class="btn primary" type="submit">' + t("signInBtn") + '</button></div><div class="feedback bad hidden"></div></form>';
+    }
+    c.innerHTML = h + "</div>";
+    const so = $("#signOutBtn");
+    if (so) so.onclick = signOut;
+    const f = $("#loginForm");
+    if (f) f.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = $("button", f), fb = $(".feedback", f);
+      btn.disabled = true; fb.classList.add("hidden");
+      const { error } = await sb.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.password.value });
+      if (error) { btn.disabled = false; fb.textContent = t("loginFail"); fb.classList.remove("hidden"); return; }
+      await refreshMe();
+      render();
+    };
+  }
+
+  async function signOut() {
+    await sb.auth.signOut();
+    me = null;
+    location.hash = "#/";
+    render();
+  }
+
+  function renderNewPost() {
+    const c = $("#content");
+    if (!authKnown) { c.innerHTML = '<p class="loading">' + t("loading") + "</p>"; return; }
+    if (!me || !me.name) { loginNext = "#/new"; location.replace("#/login"); return; }
+    const draft = store.get("draft:newpost", {});
+    const names = { zh: "中文", en: "English", vi: "Tiếng Việt" };
+    let h = '<div class="article"><div class="eyebrow">FAMILY</div><h1>' + t("newPost") + '</h1><p class="post-meta">' + esc(t("signedInAs", { name: me.name })) +
+      ' · <a href="#" id="signOutLink">' + t("signOut") + '</a></p><form class="form" id="postForm"><p class="muted">' + t("langHint") + "</p>";
+    [lang, ...LANGS.filter((k) => k !== lang)].forEach((k) => {
+      h += '<details class="lang-block"' + (k === lang || (draft["title_" + k] || draft["body_" + k]) ? " open" : "") + "><summary>" + names[k] + "</summary>" +
+        "<label>" + t("fTitle") + '<input type="text" name="title_' + k + '" maxlength="200"></label>' +
+        "<label>" + t("fSummary") + '<input type="text" name="summary_' + k + '" maxlength="300"></label>' +
+        "<label>" + t("fBody") + '<textarea name="body_' + k + '" rows="8"></textarea></label></details>';
+    });
+    h += '<fieldset class="chips"><legend>' + t("fTags") + "</legend>" +
+      Object.keys(TAGS).map((g) => '<label><input type="checkbox" name="tag" value="' + esc(g) + '"' + (g === "family" ? " checked" : "") + "> " + esc(L(TAGS[g])) + "</label>").join("") + "</fieldset>";
+    h += "<label>" + t("fMedia") + '<input type="file" name="media" accept="image/*,video/*" multiple></label><p class="muted small">' + t("mediaHint") +
+      '</p><div class="file-list"></div><div class="btn-row"><button class="btn primary" type="submit">' + t("publish") +
+      '</button><span class="kbd-hint status"></span></div><div class="feedback bad hidden"></div></form></div>';
+    c.innerHTML = h;
+
+    const f = $("#postForm"), fb = $(".feedback", f), status = $(".status", f), btn = $('button[type="submit"]', f);
+    $("#signOutLink").onclick = (e) => { e.preventDefault(); signOut(); };
+    // restore + autosave the text draft (per viewer, this browser only)
+    f.querySelectorAll("input[type=text], textarea").forEach((el) => { if (draft[el.name]) el.value = draft[el.name]; });
+    f.addEventListener("input", (e) => {
+      if (!e.target.matches("input[type=text], textarea")) return;
+      const d = {}; f.querySelectorAll("input[type=text], textarea").forEach((el) => { if (el.value) d[el.name] = el.value; });
+      store.set("draft:newpost", d);
+    });
+    f.elements.media.onchange = () => {
+      $(".file-list", f).innerHTML = [...f.elements.media.files].map((x) =>
+        "<div" + (x.type.startsWith("video/") && x.size > MAX_VIDEO ? ' class="bad"' : "") + ">" + (x.type.startsWith("video/") ? "🎬 " : "🖼️ ") + esc(x.name) +
+        ' <span class="muted">' + (x.size / 1048576).toFixed(1) + " MB</span></div>").join("");
+    };
+
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      fb.classList.add("hidden");
+      const fail = (msg) => { fb.textContent = msg; fb.classList.remove("hidden"); btn.disabled = false; status.textContent = ""; };
+      const grab = (field) => { const o = {}; LANGS.forEach((k) => { const v = f.elements[field + "_" + k].value.trim(); if (v) o[k] = v; }); return o; };
+      const title = grab("title"), summary = grab("summary"), body = grab("body");
+      if (!Object.keys(title).length) return fail(t("needTitle"));
+      const files = [...f.elements.media.files].filter((x) => x.type.startsWith("image/") || x.type.startsWith("video/"));
+      const big = files.find((x) => x.type.startsWith("video/") && x.size > MAX_VIDEO);
+      if (big) return fail(t("tooBig", { name: big.name }));
+      btn.disabled = true;
+
+      const media = [];
+      const stamp = Date.now().toString(36);
+      for (let i = 0; i < files.length; i++) {
+        status.textContent = t("uploading", { a: i + 1, b: files.length });
+        const x = files[i], isImg = x.type.startsWith("image/");
+        const blob = isImg ? await shrinkImage(x) : x;
+        const type = blob.type || x.type;
+        const ext = type === "image/jpeg" ? "jpg" : (x.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const path = me.id + "/" + stamp + "-" + i + "." + ext;
+        const { error } = await sb.storage.from("media").upload(path, blob, { contentType: type, cacheControl: "31536000", upsert: false });
+        if (error) {
+          if (media.length) await sb.storage.from("media").remove(media.map((m) => m.path));
+          return fail(t("publishFail", { msg: x.name + " — " + error.message }));
+        }
+        media.push({ type: isImg ? "image" : "video", path });
+      }
+
+      status.textContent = t("publishing");
+      const tags = [...f.querySelectorAll('input[name="tag"]:checked')].map((x) => x.value);
+      const { data, error } = await sb.from("posts").insert({ title, summary, body, tags, media }).select().single();
+      if (error) {
+        if (media.length) await sb.storage.from("media").remove(media.map((m) => m.path));
+        return fail(t("publishFail", { msg: error.message }));
+      }
+      store.set("draft:newpost", {});
+      const post = fromRow(data);
+      remotePosts.unshift(post);
+      location.hash = "#/post/" + post.id;
+    };
+  }
+
+  async function deletePost(p) {
+    if (!confirm(t("confirmDelete"))) return;
+    const { error } = await sb.from("posts").delete().eq("id", p.rowId);
+    if (error) { alert(error.message); return; }
+    if (p.media.length) {
+      const r = await sb.storage.from("media").remove(p.media.map((m) => m.path));
+      if (r.error) console.warn("media not removed", r.error);
+    }
+    remotePosts = remotePosts.filter((x) => x.id !== p.id);
+    location.hash = "#/posts";
+  }
+
+  // Comments box under every post (static or database)
+  async function mountComments(p) {
+    const box = $("#comments");
+    if (!box) return;
+    if (!sb) { box.innerHTML = remoteState === "error" ? '<p class="muted">' + t("liveError") + "</p>" : '<p class="muted">' + t("loading") + "</p>"; return; }
+    const { data, error } = await sb.from("comments").select("*").eq("post_id", p.id).order("created_at", { ascending: true });
+    if (!document.body.contains(box)) return;   // user navigated away
+    if (error) { console.error(error); box.innerHTML = '<p class="muted">' + t("liveError") + "</p>"; return; }
+    let h = "<h2>" + t("comments") + (data.length ? " (" + data.length + ")" : "") + '</h2><div class="comment-list">';
+    h += data.length ? data.map((cm) => '<div class="comment"><div class="post-meta"><b>' + esc(cm.author_name) + "</b> · " + esc(fmtDateTime(cm.created_at)) +
+      (me && cm.author_id === me.id ? ' · <button class="link-btn" data-del="' + esc(cm.id) + '">' + t("del") + "</button>" : "") + "</div>" + textHtml(cm.body) + "</div>").join("")
+      : '<p class="muted">' + t("noComments") + "</p>";
+    h += "</div>";
+    if (me && me.name) {
+      h += '<form class="form comment-form"><textarea name="body" rows="3" maxlength="2000" required placeholder="' + esc(t("writeComment")) + '"></textarea>' +
+        '<div class="btn-row"><button class="btn primary" type="submit">' + t("send") + '</button><span class="post-meta">' + esc(t("signedInAs", { name: me.name })) +
+        '</span></div><div class="feedback bad hidden"></div></form>';
+    } else {
+      h += '<p><a href="#/login" id="loginToComment">' + t("loginToComment") + " →</a></p>";
+    }
+    box.innerHTML = h;
+    const lk = $("#loginToComment", box);
+    if (lk) lk.onclick = () => { loginNext = "#/post/" + p.id; };
+    box.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      if (!confirm(t("confirmDelComment"))) return;
+      const { error: err } = await sb.from("comments").delete().eq("id", b.dataset.del);
+      if (err) alert(err.message); else mountComments(p);
+    });
+    const f = $(".comment-form", box);
+    if (f) f.onsubmit = async (e) => {
+      e.preventDefault();
+      const text = f.elements.body.value.trim();
+      if (!text) return;
+      $("button", f).disabled = true;
+      const { error: err } = await sb.from("comments").insert({ post_id: p.id, body: text });
+      if (err) { const fb = $(".feedback", f); fb.textContent = t("publishFail", { msg: err.message }); fb.classList.remove("hidden"); $("button", f).disabled = false; return; }
+      mountComments(p);
+    };
+  }
 
   // ---------- pages ----------
   function renderHome() {
@@ -346,8 +653,26 @@
   }
 
   function renderPost(p) {
-    $("#content").innerHTML = '<article class="article"><p><a href="#/posts">' + t("backPosts") + '</a></p><div class="post-meta">' + fmtDate(p.date) + tagChips(p) +
-      "</div><h1>" + esc(L(p.title)) + '</h1><div class="post-body">' + L(p.body) + '</div><p class="footer">' + t("footer") + "</p></article>";
+    let body;
+    if (p.remote) {
+      body = textHtml(L(p.body)) + p.media.map((m) => '<figure class="media">' + (m.type === "image"
+        ? '<img src="' + esc(mediaUrl(m.path)) + '" alt="" loading="lazy">'
+        : '<video src="' + esc(mediaUrl(m.path)) + '" controls playsinline preload="metadata"></video>') + "</figure>").join("");
+    } else body = L(p.body);   // posts in js/site.js are trusted HTML
+    const mine = p.remote && me && me.id === p.authorId;
+    $("#content").innerHTML = '<article class="article"><p><a href="#/posts">' + t("backPosts") + '</a></p><div class="post-meta">' + fmtDate(p.date) +
+      (p.authorName ? " · " + esc(t("byAuthor", { name: p.authorName })) : "") + tagChips(p) +
+      "</div><h1>" + esc(L(p.title)) + '</h1><div class="post-body">' + body + "</div>" +
+      (mine ? '<p><button class="btn" id="delPost">🗑 ' + t("deletePost") + "</button></p>" : "") +
+      (live ? '<section class="comments" id="comments"></section>' : "") +
+      '<p class="footer">' + t("footer") + "</p></article>";
+    if (mine) $("#delPost").onclick = () => deletePost(p);
+    if (live) mountComments(p);
+  }
+
+  function renderMissing() {
+    $("#content").innerHTML = '<div class="article"><p><a href="#/posts">' + t("backPosts") + "</a></p>" +
+      (remoteState === "loading" ? '<p class="loading">' + t("loading") + "</p>" : '<div class="callout warn">' + t("notFound") + "</div>") + "</div>";
   }
 
   function renderCourse() {
@@ -495,4 +820,5 @@
   $("#scrim").addEventListener("click", () => document.body.classList.remove("nav-open"));
   window.addEventListener("hashchange", render);
   render();
+  if (live) loadRemote();
 })();
