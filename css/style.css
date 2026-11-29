@@ -408,3 +408,5 @@ table.result.cheat td:first-child { text-align: center; font-weight: 600; }
     background: var(--accent); color: #fff; font-size: 12px; }
 }
 @media (max-width: 600px) and (prefers-color-scheme: dark) { table.result.cheat td:first-child { color: #0b1020; } }
+/* show exactly what to type: no "!=" → "≠" or ">=" → "≥" ligatures in code */
+code, pre, .editor, table.result, .kbar button, .schema-panel button { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
