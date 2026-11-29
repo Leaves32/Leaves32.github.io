@@ -103,6 +103,12 @@
       en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
+    tables: { zh: "表结构", en: "Tables", vi: "Cấu trúc bảng" },
+    schemaTip: {
+      zh: "点表名或列名，会插入到光标位置。🔑 = 主键，→ = 关联到另一张表（JOIN 时用）。",
+      en: "Tap a table or column name to insert it at the cursor. 🔑 = primary key, → = links to another table (use it to JOIN).",
+      vi: "Chạm vào tên bảng hoặc cột để chèn vào vị trí con trỏ. 🔑 = khóa chính, → = liên kết tới bảng khác (dùng khi JOIN).",
+    },
     // live posting (Supabase)
     newPost: { zh: "写文章", en: "New post", vi: "Viết bài" },
     signIn: { zh: "家人登录", en: "Family sign-in", vi: "Gia đình đăng nhập" },
@@ -217,7 +223,7 @@
       }
       return { ok: true, columns: last.columns, values: last.values };
     } catch (e) {
-      return { ok: false, error: String(e.message || e) };
+      return { ok: false, error: String(e.message || e), sql };
     } finally {
       db.close();
     }
@@ -245,7 +251,7 @@
   const codeBlock = (sql) => '<pre class="code">' + highlight(sql.trim()) + "</pre>";
 
   function tableHtml(res) {
-    if (!res.ok) return '<pre class="error-box">⚠️ ' + esc(res.error) + "</pre>";
+    if (!res.ok) return '<pre class="error-box">⚠️ ' + esc(res.error) + "</pre>" + errorHelp(res);
     if (!res.columns.length) return '<div class="result-meta">' + t("noRows") + "</div>";
     let h = '<div class="result-wrap"><table class="result"><thead><tr>';
     res.columns.forEach((c) => (h += "<th>" + esc(c) + "</th>"));
@@ -264,6 +270,92 @@
     h += '<div class="result-meta">' + t("rows", { n: res.values.length }) +
       (res.values.length > MAX ? " · " + t("truncated", { n: MAX }) : "") + "</div>";
     return h;
+  }
+
+  // ---------- study tools: table structure, shortcut keys, friendly errors ----------
+  const schemaCache = {};
+  function getSchema(dbName) {
+    const k = dbName || "company";
+    if (schemaCache[k]) return schemaCache[k];
+    const db = freshDb(dbName);
+    try {
+      const first = (sql) => { const r = db.exec(sql); return r.length ? r[0].values : []; };
+      const q = (name) => "'" + name.replace(/'/g, "''") + "'";
+      const tables = first("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").map((r) => r[0]);
+      return (schemaCache[k] = tables.map((name) => {
+        const fks = {};
+        first("SELECT \"from\", \"table\" FROM pragma_foreign_key_list(" + q(name) + ")").forEach(([from, to]) => (fks[from] = to));
+        const cols = first("SELECT name, type, pk FROM pragma_table_info(" + q(name) + ") ORDER BY cid").map(([c, type, pk]) => ({ c, type, pk: pk > 0, fk: fks[c] }));
+        return { name, cols };
+      }));
+    } finally { db.close(); }
+  }
+
+  function schemaHtml(dbName) {
+    return '<p class="schema-tip">' + t("schemaTip") + "</p>" + getSchema(dbName).map((tb) =>
+      '<div class="schema-table"><button type="button" class="sch-t" data-ins="' + esc(tb.name) + '" data-kind="id">' + esc(tb.name) + '</button><span class="sch-cols">' +
+      tb.cols.map((col) => '<button type="button" data-ins="' + esc(col.c) + '" data-kind="id" title="' + esc(col.type || "") + '">' + esc(col.c) +
+        (col.pk ? " 🔑" : "") + (col.fk ? ' <i>→ ' + esc(col.fk) + "</i>" : "") + "</button>").join("") + "</span></div>").join("");
+  }
+
+  // [label, text to insert, kind]  kind: kw = keyword (spaces around), id = name, fn = function( ), raw = as is, pair = '' with caret inside
+  const KEYS = [
+    ["SELECT", "SELECT", "kw"], ["FROM", "FROM", "kw"], ["WHERE", "WHERE", "kw"], ["*", "*", "id"], [",", ", ", "raw"], ["=", "=", "kw"],
+    ["' '", "''", "pair"], ["(", "(", "raw"], [")", ")", "raw"], [";", ";", "raw"], ["JOIN", "JOIN", "kw"], ["ON", "ON", "kw"],
+    ["GROUP BY", "GROUP BY", "kw"], ["ORDER BY", "ORDER BY", "kw"], ["HAVING", "HAVING", "kw"], ["AND", "AND", "kw"], ["OR", "OR", "kw"],
+    [">", ">", "kw"], ["<", "<", "kw"], ["COUNT()", "COUNT", "fn"], ["SUM()", "SUM", "fn"], ["AVG()", "AVG", "fn"], ["AS", "AS", "kw"],
+    ["DESC", "DESC", "kw"], ["LIMIT", "LIMIT", "kw"], ["IS NULL", "IS NULL", "kw"], ["LIKE", "LIKE", "kw"], ["IN", "IN", "kw"],
+  ];
+
+  const toolsHtml = () =>
+    '<div class="ed-tools"><button type="button" class="tool-btn" data-tool="schema">📋 ' + t("tables") + '</button><div class="kbar">' +
+    KEYS.map(([label, ins, kind]) => '<button type="button" data-ins="' + esc(ins) + '" data-kind="' + kind + '">' + esc(label) + "</button>").join("") +
+    '</div></div><div class="schema-panel hidden"></div>';
+
+  function insertSql(ed, text, kind) {
+    const s = ed.selectionStart, e = ed.selectionEnd;
+    const prev = ed.value.slice(0, s).slice(-1);
+    let ins = text, back = 0;
+    if (kind !== "raw" && prev && /[\w)'"*=<>]/.test(prev)) ins = " " + ins;
+    if (kind === "kw") ins += " ";
+    else if (kind === "fn") { ins += "()"; back = 1; }
+    else if (kind === "pair") back = 1;
+    ed.setRangeText(ins, s, e, "end");
+    ed.selectionStart = ed.selectionEnd = s + ins.length - back;
+    ed.focus();
+    ed.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function wireTools(scope, ed, getDb) {
+    const panel = $(".schema-panel", scope), btn = $('[data-tool="schema"]', scope);
+    // keep the phone keyboard open: don't let taps on helper buttons steal focus from the editor
+    const keep = (e) => { if (e.target.closest("[data-ins]")) e.preventDefault(); };
+    scope.addEventListener("mousedown", keep);
+    scope.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ins]");
+      if (b && scope.contains(b)) insertSql(ed, b.dataset.ins, b.dataset.kind);
+    });
+    btn.onclick = () => {
+      const open = panel.classList.toggle("hidden") === false;
+      btn.classList.toggle("active", open);
+      if (open && !panel.dataset.db) withDb(panel, () => { panel.innerHTML = schemaHtml(getDb()); panel.dataset.db = getDb() || "company"; }, getDb());
+    };
+  }
+  const resetTools = (scope) => {
+    const panel = $(".schema-panel", scope);
+    panel.classList.add("hidden"); panel.innerHTML = ""; delete panel.dataset.db;
+    $('[data-tool="schema"]', scope).classList.remove("active");
+  };
+
+  function errorHelp(res) {
+    let h = "";
+    if (res.sql && typeof SQL_PUNCT_RE !== "undefined" && SQL_PUNCT_RE.test(res.sql)) h += "<p>" + L(SQL_PUNCT_HELP) + "</p>";
+    const rule = typeof SQL_ERRORS !== "undefined" && SQL_ERRORS.find((r) => r.re.test(res.error));
+    if (rule) {
+      const m = res.error.match(rule.re), g = m.slice(1).find((x) => x != null) || "";
+      h += "<p>" + L(rule).replace(/\$1/g, () => esc(g)) + "</p>";
+    }
+    return h ? '<div class="error-help">' + h.replace("<p>", "<p>💡 ") + "</div>" : "";
   }
 
   // ---------- answer comparison ----------
@@ -703,7 +795,7 @@
     if (!inits[dbName]) dbName = "company";
     $("#content").innerHTML = '<div class="article"><div class="eyebrow">PLAYGROUND</div><h1>' + t("playground") + '</h1><p class="lede">' + t("pgIntro") + "</p>" +
       '<div class="db-switch" role="group"><button data-db="company">' + t("dbCompany") + '</button><button data-db="chinook">' + t("dbChinook") + "</button></div>" +
-      '<textarea class="editor" id="pgEditor" spellcheck="false" style="min-height:180px"></textarea>' +
+      toolsHtml() + '<textarea class="editor" id="pgEditor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" style="min-height:180px"></textarea>' +
       '<div class="btn-row" style="margin:10px 0"><button class="btn primary" id="pgRun">▶ ' + t("run") + '</button><span class="kbd-hint">Ctrl/⌘ + Enter</span></div>' +
       '<div class="ex-output" id="pgOut"></div><div id="pgFig"></div></div>';
     const ed = $("#pgEditor"), out = $("#pgOut");
@@ -713,6 +805,7 @@
       document.querySelectorAll(".db-switch button").forEach((b) => b.classList.toggle("active", b.dataset.db === name));
       ed.value = store.get("pg:" + name, inits[name]);
       out.innerHTML = "";
+      resetTools($("#content"));
       $("#pgFig").innerHTML = name === "chinook" ? figure("images/chinook.svg", UI.schemaRef) : figure("images/schema.svg", UI.schemaRef);
     };
     document.querySelectorAll(".db-switch button").forEach((b) => (b.onclick = () => select(b.dataset.db)));
@@ -720,6 +813,7 @@
     const run = () => withDb(out, () => { store.set("pg:" + dbName, ed.value); out.innerHTML = tableHtml(runSql(ed.value, null, dbName)); }, dbName);
     $("#pgRun").onclick = run;
     wireEditor(ed, run);
+    wireTools($("#content .article"), ed, () => dbName);
   }
 
   function renderLesson(lesson) {
@@ -750,7 +844,7 @@
         '<div class="ex-head"><span class="ex-badge">' + (idx + 1) + "." + (i + 1) + '</span><span class="ex-title">' + esc(L(ex.title)) +
         '</span><span class="ex-level">' + t(UI.level[i + 1]) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
         '<div class="ex-body"><p class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</p>" +
-        '<textarea class="editor" spellcheck="false"></textarea>' +
+        toolsHtml() + '<textarea class="editor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>' +
         '<div class="btn-row"><button class="btn" data-act="run">▶ ' + t("run") + '</button><button class="btn primary" data-act="check">' + t("check") +
         '</button><button class="btn ghost" data-act="hint">💡 ' + t("hint") + '</button><button class="btn ghost" data-act="sol">📖 ' + t("showSol") +
         '</button><button class="btn ghost" data-act="reset">↺ ' + t("reset") + "</button></div>" +
@@ -794,6 +888,7 @@
         }
       }, dbName);
       wireEditor(ed, run);
+      wireTools($(".ex-body", box), ed, () => dbName);
       box.querySelector('[data-act="run"]').onclick = run;
       box.querySelector('[data-act="check"]').onclick = check;
       box.querySelector('[data-act="hint"]').onclick = () => $(".hint-box", box).classList.toggle("hidden");
