@@ -103,6 +103,7 @@
       en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
+    fixMe: { zh: "这段 SQL 有错误，请改正后提交", en: "This SQL has bugs — fix it, then check", vi: "Đoạn SQL này có lỗi — hãy sửa rồi kiểm tra" },
     reviewQ: { zh: "综合题 {n}", en: "Question {n}", vi: "Câu {n}" },
     step: { zh: "第 {n} 步", en: "Step {n}", vi: "Bước {n}" },
     projects: { zh: "实战项目", en: "Projects", vi: "Dự án thực hành" },
@@ -891,7 +892,7 @@
       const i = +box.dataset.i, ex = lesson.exercises[i], key = exKey(lesson, i);
       const ed = $(".editor", box), out = $(".ex-output", box), fb = $(".feedback", box), sol = $(".solution", box);
       const draftKey = "draft:" + key;
-      const starter = "-- " + t("writeHere") + "\n";
+      const starter = ex.starter ? "-- " + t("fixMe") + "\n" + ex.starter : "-- " + t("writeHere") + "\n";
       ed.value = store.get(draftKey, starter);
       ed.addEventListener("input", () => store.set(draftKey, ed.value));
 

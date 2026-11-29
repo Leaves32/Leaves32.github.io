@@ -81,9 +81,9 @@ const POSTS = [
     tags: ["learning", "sql"],
     title: { zh: "新系列：图解学 SQL", en: "New series: Learn SQL visually", vi: "Chuỗi bài mới: Học SQL bằng hình ảnh" },
     summary: {
-      zh: "19 课 + 1 套综合练习、2 个从零搭建的实战项目、71 道练习题，从 SELECT 一直学到建表、索引和事务，全部可以在浏览器里练习。",
-      en: "19 lessons, a review set, 2 build-from-scratch projects and 71 exercises — from SELECT all the way to tables, indexes and transactions, all practised in the browser.",
-      vi: "19 bài học, 1 bộ ôn tập, 2 dự án tự xây từ đầu và 71 bài tập — từ SELECT đến tạo bảng, chỉ mục và giao dịch, tất cả luyện tập ngay trên trình duyệt.",
+      zh: "19 课 + 2 套第 1–6 课综合练习、2 个从零搭建的实战项目、80 道练习题，从 SELECT 一直学到建表、索引和事务，全部可以在浏览器里练习。",
+      en: "19 lessons, 2 review sets, 2 build-from-scratch projects and 80 exercises — from SELECT all the way to tables, indexes and transactions, all practised in the browser.",
+      vi: "19 bài học, 2 bộ ôn tập, 2 dự án tự xây từ đầu và 80 bài tập — từ SELECT đến tạo bảng, chỉ mục và giao dịch, tất cả luyện tập ngay trên trình duyệt.",
     },
     body: {
       zh: `<p>SQL 是和数据打交道最常用的语言。这个系列按照由浅入深的顺序整理：</p>

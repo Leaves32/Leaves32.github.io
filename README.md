@@ -5,7 +5,7 @@
 A static site (no build step) hosted on GitHub Pages. It has a family post feed and a
 **SQL course**: 19 illustrated lessons (two of them on the real Chinook database) with 3 exercises
 each, plus 2 projects where the learner builds a database from an empty file step by step —
-a review set after lesson 6 — 71 exercises in all. Everything runs in the browser (SQLite via [sql.js](https://sql.js.org)) with automatic
+two review sets after lesson 6 — 80 exercises in all. Everything runs in the browser (SQLite via [sql.js](https://sql.js.org)) with automatic
 grading and step-by-step solutions.
 
 Family members can also **post, upload photos/videos and comment right on the website** once the

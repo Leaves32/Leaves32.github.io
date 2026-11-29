@@ -6,7 +6,7 @@ var LESSONS = (typeof LESSONS !== "undefined" && LESSONS) || [];
   const review = {
     id: "review-1-6",
     review: true,
-    title: { zh: "综合练习：第 1–6 课", en: "Review: lessons 1–6", vi: "Ôn tập: bài 1–6" },
+    title: { zh: "综合练习（一）：第 1–6 课", en: "Review 1: lessons 1–6", vi: "Ôn tập 1: bài 1–6" },
     summary: {
       zh: "两道综合题，一次用上 SELECT、WHERE、ORDER BY、LIMIT、NULL、聚合函数和 GROUP BY / HAVING。",
       en: "Two mixed questions that use SELECT, WHERE, ORDER BY, LIMIT, NULL, aggregates and GROUP BY / HAVING together.",

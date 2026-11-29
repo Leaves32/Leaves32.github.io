@@ -396,3 +396,6 @@ table.result td.num { text-align: right; }
 .data-wrap { margin: 6px 0 14px; border: 1px solid var(--border); border-radius: 10px; }
 .ex-prompt > b { display: block; margin-top: 10px; font-family: var(--mono); font-size: 14px; }
 .ex-prompt ul, .ex-prompt ol { margin: 8px 0; padding-left: 22px; }
+table.result.cheat td { white-space: normal; font-family: var(--font); font-size: 14px; vertical-align: top; }
+table.result.cheat td:nth-child(2) { min-width: 200px; }
+table.result.cheat td:first-child { text-align: center; font-weight: 600; }
