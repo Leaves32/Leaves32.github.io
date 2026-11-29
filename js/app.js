@@ -103,6 +103,7 @@
       en: "After the basics, practise on a <b>real-sized</b> database: the Chinook music store has 11 tables and ~15,000 rows (artists, albums, tracks, customers, invoices, employees), running right in your browser.",
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
+    reviewQ: { zh: "综合题 {n}", en: "Question {n}", vi: "Câu {n}" },
     step: { zh: "第 {n} 步", en: "Step {n}", vi: "Bước {n}" },
     projects: { zh: "实战项目", en: "Projects", vi: "Dự án thực hành" },
     projectsIntro: {
@@ -861,7 +862,7 @@
       const key = exKey(lesson, i);
       h += '<div class="exercise' + (solved[key] ? " solved" : "") + '" data-i="' + i + '">' +
         '<div class="ex-head"><span class="ex-badge">' + (idx + 1) + "." + (i + 1) + '</span><span class="ex-title">' + esc(L(ex.title)) +
-        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
+        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : lesson.review ? t("reviewQ", { n: i + 1 }) : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
         '<div class="ex-body"><div class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</div>" +
         (ex.setup ? '<details class="setup-box"><summary>' + t("setupDone") + "</summary>" + codeBlock(ex.setup) + "</details>" : "") +
         toolsHtml() + '<textarea class="editor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>' +
