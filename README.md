@@ -37,6 +37,19 @@ Free plan limits: 500 MB database, 1 GB file storage, 50 MB per file. Photos are
 in the browser (and their location data removed) before uploading, so 1 GB holds thousands of photos;
 videos use the most space. Free projects pause after 7 days with no visits — open the dashboard to wake it.
 
+## 学习进度 · Study progress · Tiến độ học
+
+Uses the same database (no extra setup if `setup.sql` was run after this feature was added — if you ran
+an older copy, just run the whole file again; it is safe to re-run). When a family member is signed in:
+
+- every exercise they solve is saved to their account, so progress follows them to any device
+  (anything solved on the device before signing in is uploaded the first time they sign in);
+- wrong checks and opened answers are counted too;
+- **学习进度 / Study progress** in the sidebar shows everyone's progress: how many solved, solved today,
+  last active, the exercises they're stuck on (tried but not solved), and a lesson-by-lesson grid.
+
+Only signed-in family can see this page; visitors can't. Each person can only save their own progress.
+
 ## 用代码发文章 · Add a post in code · Đăng bài bằng mã
 
 1. Put photos / videos in `images/posts/` (use `.jpg` / `.mp4` for best browser support).
@@ -56,8 +69,8 @@ git add -A && git commit -m "New post" && git push
 | `css/style.css` | Styles (light + dark mode) |
 | `js/site.js` | Site name, tags and **blog posts** written in code |
 | `js/config.js` | Supabase project URL + public key for posting from the website |
-| `supabase/setup.sql` | Tables, security rules and photo storage for the live posting database |
-| `js/app.js` | Routing, language switch, SQL runner, exercise grading, sign-in / posting / comments |
+| `supabase/setup.sql` | Tables, security rules and photo storage for the live database (posts, comments, study progress) |
+| `js/app.js` | Routing, language switch, SQL runner, exercise grading, sign-in / posting / comments / shared study progress |
 | `js/db.js` | Sample database used by the SQL course |
 | `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi); `lessons-5.js` uses the real database, `lessons-6.js` holds the two projects |
 | `js/sql-help.js` | Friendly explanations for common SQLite errors |

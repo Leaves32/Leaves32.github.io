@@ -410,3 +410,38 @@ table.result.cheat td:first-child { text-align: center; font-weight: 600; }
 @media (max-width: 600px) and (prefers-color-scheme: dark) { table.result.cheat td:first-child { color: #0b1020; } }
 /* show exactly what to type: no "!=" → "≠" or ">=" → "≥" ligatures in code */
 code, pre, .editor, table.result, .kbar button, .schema-panel button { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* ---------- family study progress ---------- */
+.sync-note a { font-weight: 600; white-space: nowrap; }
+.pp-person { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin: 18px 0; }
+.pp-head { display: flex; align-items: baseline; gap: 12px; }
+.pp-head h2 { margin: 0; border: 0; padding: 0; }
+.pp-count { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-bar { height: 10px; border-radius: 99px; background: var(--border); overflow: hidden; margin: 10px 0 6px; }
+.pp-bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+.pp-person h3 { font-size: 1rem; margin: 16px 0 6px; }
+.pp-stuck { margin: 0; padding-left: 20px; }
+.pp-stuck li { margin: 4px 0; }
+.pp-lessons { margin-top: 14px; }
+.pp-lessons summary { cursor: pointer; font-weight: 600; }
+.pp-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .85rem; color: var(--muted); margin: 10px 0; }
+.pp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pp-grid { display: flex; flex-direction: column; }
+.pp-row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.pp-row:hover { background: var(--accent-soft); }
+.pp-row.idle { color: var(--muted); }
+.pp-no { width: 24px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); flex: none; }
+.pp-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-cells { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 45%; }
+.pp-n { width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-size: .85rem; flex: none; }
+.pp-cell { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: transparent; border: 2px solid var(--border); box-sizing: border-box; flex: none; }
+.pp-cell.done { background: var(--ok); border-color: var(--ok); }
+.pp-cell.peek { background: var(--ok-soft); border-color: var(--ok); }
+.pp-cell.tried { background: var(--bad-soft); border-color: var(--bad); }
+@media (max-width: 600px) {
+  .pp-person { padding: 14px; }
+  .pp-row { flex-wrap: wrap; gap: 4px 8px; }
+  .pp-title { flex-basis: calc(100% - 80px); }
+  .pp-cells { order: 3; max-width: none; justify-content: flex-start; margin-left: 32px; flex: 1; }
+  .pp-n { order: 2; }
+}

@@ -173,6 +173,42 @@
     loading: { zh: "加载中…", en: "Loading…", vi: "Đang tải…" },
     notFound: { zh: "找不到这篇文章，可能已经被删除了。", en: "This post can't be found — it may have been deleted.", vi: "Không tìm thấy bài viết — có thể đã bị xóa." },
     liveError: { zh: "暂时连不上家庭数据库，请稍后再试。", en: "Can't reach the family database right now — please try again later.", vi: "Hiện không kết nối được cơ sở dữ liệu gia đình — vui lòng thử lại sau." },
+    // shared study progress
+    progressPage: { zh: "学习进度", en: "Study progress", vi: "Tiến độ học" },
+    progressIntro: {
+      zh: "家人在 SQL 课程里的进度。只有登录的家人能看到这一页。",
+      en: "How the family is doing in the SQL course. Only signed-in family can see this page.",
+      vi: "Tiến độ của cả nhà trong khóa SQL. Chỉ người nhà đã đăng nhập mới xem được trang này.",
+    },
+    noProgress: {
+      zh: "还没有进度记录。家人登录后做对的题会出现在这里。",
+      en: "No progress yet. Exercises family members solve while signed in will show up here.",
+      vi: "Chưa có tiến độ nào. Các bài người nhà giải khi đã đăng nhập sẽ hiện ở đây.",
+    },
+    meTag: { zh: "（我）", en: " (me)", vi: " (tôi)" },
+    lastActive: { zh: "最近学习：{t}", en: "Last active: {t}", vi: "Học gần nhất: {t}" },
+    todaySolved: { zh: "今天做对 {n} 题", en: "{n} solved today", vi: "Hôm nay giải đúng {n} bài" },
+    stuckTitle: { zh: "卡住的题（做过但还没做对）", en: "Stuck (tried, not solved yet)", vi: "Đang vướng (đã thử, chưa đúng)" },
+    noStuck: { zh: "没有卡住的题 👍", en: "Nothing stuck 👍", vi: "Không có bài nào bị vướng 👍" },
+    triesN: { zh: "试了 {n} 次", en: "{n} tries", vi: "thử {n} lần" },
+    peekedTag: { zh: "看过答案", en: "opened the answer", vi: "đã xem đáp án" },
+    byLesson: { zh: "每一课", en: "Lesson by lesson", vi: "Từng bài" },
+    lgDone: { zh: "自己做对", en: "Solved", vi: "Tự giải đúng" },
+    lgPeek: { zh: "看过答案后做对", en: "Solved after opening the answer", vi: "Đúng sau khi xem đáp án" },
+    lgTried: { zh: "做过还没对", en: "Tried, not solved", vi: "Đã thử, chưa đúng" },
+    lgNone: { zh: "还没做", en: "Not started", vi: "Chưa làm" },
+    exN: { zh: "第 {n} 题", en: "Exercise {n}", vi: "Bài {n}" },
+    syncOn: {
+      zh: "✓ 进度已同步到你的账号，换设备登录也在。",
+      en: "✓ Your progress is saved to your account, so it follows you to any device.",
+      vi: "✓ Tiến độ đã lưu vào tài khoản của bạn, đổi thiết bị vẫn còn.",
+    },
+    syncOff: {
+      zh: "登录后，你的进度会同步到所有设备，家人也能看到你学到哪了。",
+      en: "Sign in and your progress syncs across your devices — and family can see how you're doing.",
+      vi: "Đăng nhập để đồng bộ tiến độ trên mọi thiết bị — và người nhà có thể xem bạn học tới đâu.",
+    },
+    viewFamily: { zh: "查看家人进度 →", en: "See family progress →", vi: "Xem tiến độ cả nhà →" },
     footer: { zh: "用 ❤️ 制作 · 中文 / English / Tiếng Việt", en: "Made with ❤️ · 中文 / English / Tiếng Việt", vi: "Làm bằng ❤️ · 中文 / English / Tiếng Việt" },
   };
 
@@ -419,6 +455,7 @@
     if (live) h += link("#/new", r.page === "new" || r.page === "login", "+", t("newPost"));
     h += "<h4>" + t("sqlCourse") + "</h4>";
     h += link("#/sql", r.page === "sql", "◎", t("courseHome"));
+    if (live && me && me.name) h += link("#/progress", r.page === "progress", "◔", t("progressPage"));
     LESSONS.forEach((l, i) => {
       if (l.db === "chinook" && (i === 0 || LESSONS[i - 1].db !== "chinook")) h += "<h4>" + t("realDb") + "</h4>";
       if (l.project && (i === 0 || !LESSONS[i - 1].project)) h += "<h4>" + t("projects") + "</h4>";
@@ -434,7 +471,7 @@
     if (page === "lesson" && LESSONS.some((l) => l.id === id)) return { page, id };
     if (page === "post" && id) return { page, id };
     if (["posts", "sql", "playground"].includes(page)) return { page };
-    if (live && (page === "login" || page === "new")) return { page };
+    if (live && (page === "login" || page === "new" || page === "progress")) return { page };
     return { page: "home" };
   }
 
@@ -446,6 +483,7 @@
     else if (r.page === "post") { const p = findPost(r.id); if (p) { renderPost(p); titleBits.unshift(L(p.title)); } else renderMissing(); }
     else if (r.page === "login") { renderLogin(); titleBits.unshift(t("signIn")); }
     else if (r.page === "new") { renderNewPost(); titleBits.unshift(t("newPost")); }
+    else if (r.page === "progress") { renderProgress(); titleBits.unshift(t("progressPage")); }
     else if (r.page === "posts") { renderPosts(); titleBits.unshift(t("posts")); }
     else if (r.page === "sql") { renderCourse(); titleBits.unshift(t("sqlCourse")); }
     else if (r.page === "playground") { renderPlayground(); titleBits.unshift(t("playground")); }
@@ -552,11 +590,12 @@
     } catch (e) { console.error(e); remoteState = "error"; authKnown = true; render(); return; }
     try { await refreshMe(); } catch (e) { console.error(e); }
     authKnown = true;
+    await syncProgress();
     const { data, error } = await sb.from("posts").select("*").order("created_at", { ascending: false }).limit(300);
     if (error) { console.error(error); remoteState = "error"; }
     else { remotePosts = data.map(fromRow); remoteState = "ready"; }
     const pg = currentRoute().page;
-    if (["home", "posts", "post", "new", "login"].includes(pg)) render(); else renderChrome();
+    if (["home", "posts", "post", "new", "login", "sql", "progress"].includes(pg)) render(); else renderChrome();
   }
 
   // Re-encode photos as JPEG ≤1600px: smaller files, and it drops EXIF (incl. GPS location).
@@ -597,6 +636,7 @@
       const { error } = await sb.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.password.value });
       if (error) { btn.disabled = false; fb.textContent = t("loginFail"); fb.classList.remove("hidden"); return; }
       await refreshMe();
+      await syncProgress();
       render();
     };
   }
@@ -739,6 +779,87 @@
     };
   }
 
+  // ---------- shared study progress (family only; needs sign-in) ----------
+  const KNOWN_KEYS = new Set(LESSONS.flatMap((l) => l.exercises.map((_, i) => exKey(l, i))));
+  const canSync = () => !!(sb && me && me.name);
+  function track(key, what) {
+    if (!canSync()) return;
+    sb.rpc("track", { ex: key, what }).then(({ error }) => { if (error) console.error(error); }, console.error);
+  }
+  // Upload what this device has solved, then pull in what was solved on other devices.
+  async function syncProgress() {
+    if (!canSync()) return;
+    try {
+      const keys = Object.keys(solved).filter((k) => solved[k] && KNOWN_KEYS.has(k));
+      if (keys.length) { const { error } = await sb.rpc("sync_solved", { keys }); if (error) throw error; }
+      const { data, error } = await sb.from("progress").select("ex_key").eq("author_id", me.id).not("solved_at", "is", null);
+      if (error) throw error;
+      let added = false;
+      data.forEach((r) => { if (KNOWN_KEYS.has(r.ex_key) && !solved[r.ex_key]) { solved[r.ex_key] = true; added = true; } });
+      if (added) { store.set("solved", solved); renderChrome(); }
+    } catch (e) { console.error(e); }
+  }
+
+  function syncNote() {
+    if (!live || !authKnown || remoteState === "error") return "";
+    if (me && me.name) return '<div class="callout sync-note">' + t("syncOn") + ' <a href="#/progress">' + t("viewFamily") + "</a></div>";
+    return '<div class="callout sync-note">' + t("syncOff") + ' <a href="#/login" id="syncLogin">' + t("signInBtn") + " →</a></div>";
+  }
+
+  async function renderProgress() {
+    const c = $("#content");
+    if (!authKnown) { c.innerHTML = '<p class="loading">' + t("loading") + "</p>"; return; }
+    if (!me || !me.name) { loginNext = "#/progress"; location.replace("#/login"); return; }
+    c.innerHTML = '<div class="article"><div class="eyebrow">FAMILY · SQL</div><h1>' + t("progressPage") + '</h1><p class="lede">' + t("progressIntro") +
+      '</p><div id="ppBody"><p class="loading">' + t("loading") + "</p></div></div>";
+    const { data, error } = await sb.from("progress").select("author_id,author_name,ex_key,tries,solved_at,peeked_at,last_at").order("last_at", { ascending: false }).limit(5000);
+    if (currentRoute().page !== "progress") return;
+    const box = $("#ppBody");
+    if (error) { console.error(error); box.innerHTML = '<div class="callout warn">' + t("liveError") + "</div>"; return; }
+    const people = new Map();
+    data.forEach((r) => {
+      if (!KNOWN_KEYS.has(r.ex_key)) return;
+      if (!people.has(r.author_id)) people.set(r.author_id, { id: r.author_id, name: r.author_name, last: r.last_at, rows: {} });
+      const p = people.get(r.author_id);
+      p.rows[r.ex_key] = r;
+      if (r.last_at > p.last) p.last = r.last_at;
+    });
+    if (!people.size) { box.innerHTML = '<div class="callout">' + t("noProgress") + "</div>"; return; }
+    const today = localDate(new Date().toISOString());
+    const state = (r) => !r ? "none" : r.solved_at ? (r.peeked_at && r.peeked_at <= r.solved_at ? "peek" : "done") : (r.tries || r.peeked_at) ? "tried" : "none";
+    const lessonNo = (l) => LESSONS.indexOf(l) + 1;
+    const legend = '<div class="pp-legend">' + [["done", "lgDone"], ["peek", "lgPeek"], ["tried", "lgTried"], ["none", "lgNone"]]
+      .map(([k, s]) => '<span><i class="pp-cell ' + k + '"></i>' + t(s) + "</span>").join("") + "</div>";
+    let h = "";
+    [...people.values()].sort((a, b) => (a.last < b.last ? 1 : -1)).forEach((p) => {
+      const rows = Object.values(p.rows);
+      const done = rows.filter((r) => r.solved_at).length;
+      const todayN = rows.filter((r) => r.solved_at && localDate(r.solved_at) === today).length;
+      const pct = Math.round((100 * done) / totalEx);
+      h += '<section class="pp-person"><div class="pp-head"><h2>' + esc(p.name) + (me.id === p.id ? t("meTag") : "") + '</h2><span class="pp-count">' + done + " / " + totalEx + "</span></div>" +
+        '<div class="pp-bar"><i style="width:' + pct + '%"></i></div><p class="post-meta">' + esc(t("lastActive", { t: fmtDateTime(p.last) })) +
+        (todayN ? " · <b>" + t("todaySolved", { n: todayN }) + "</b>" : "") + "</p>";
+      const stuck = [];
+      LESSONS.forEach((l) => l.exercises.forEach((ex, i) => { const r = p.rows[exKey(l, i)]; if (state(r) === "tried") stuck.push({ l, i, r }); }));
+      stuck.sort((a, b) => (a.r.last_at < b.r.last_at ? 1 : -1));
+      h += "<h3>" + t("stuckTitle") + "</h3>" + (stuck.length ? '<ul class="pp-stuck">' + stuck.map(({ l, i, r }) =>
+        '<li><a href="#/lesson/' + l.id + '">' + esc(t("lesson", { n: lessonNo(l) })) + " · " + esc(L(l.title)) + "</a> — " + esc(t("exN", { n: i + 1 })) +
+        ' <span class="muted">' + (r.tries ? esc(t("triesN", { n: r.tries })) : "") + (r.peeked_at ? (r.tries ? " · " : "") + "👀 " + t("peekedTag") : "") + "</span></li>").join("") + "</ul>"
+        : '<p class="muted">' + t("noStuck") + "</p>");
+      h += '<details class="pp-lessons"' + (people.size === 1 || me.id !== p.id ? " open" : "") + "><summary>" + t("byLesson") + "</summary>" + legend + '<div class="pp-grid">';
+      LESSONS.forEach((l) => {
+        const cells = l.exercises.map((_, i) => { const r = p.rows[exKey(l, i)]; const st = state(r);
+          const tip = t("exN", { n: i + 1 }) + " · " + t({ done: "lgDone", peek: "lgPeek", tried: "lgTried", none: "lgNone" }[st]) + (r && r.tries ? " · " + t("triesN", { n: r.tries }) : "");
+          return '<i class="pp-cell ' + st + '" title="' + esc(tip) + '"></i>'; }).join("");
+        const n = l.exercises.filter((_, i) => { const r = p.rows[exKey(l, i)]; return r && r.solved_at; }).length;
+        h += '<a class="pp-row' + (n ? "" : " idle") + '" href="#/lesson/' + l.id + '"><span class="pp-no">' + lessonNo(l) + '</span><span class="pp-title">' + esc(L(l.title)) +
+          '</span><span class="pp-cells">' + cells + '</span><span class="pp-n">' + n + "/" + l.exercises.length + "</span></a>";
+      });
+      h += "</div></details></section>";
+    });
+    box.innerHTML = h;
+  }
+
   // ---------- pages ----------
   function renderHome() {
     let h = '<div class="article wide">';
@@ -788,6 +909,7 @@
     h += '<div class="btn-row"><a class="btn primary" href="#/lesson/' + LESSONS[0].id + '">' + t("startL1") + '</a><a class="btn" href="#/playground">' + t("playground") + "</a></div>";
     h += '<div class="stats"><div class="stat"><b>' + LESSONS.length + "</b><span>" + t("topics") + '</span></div><div class="stat"><b>' + totalEx + "</b><span>" + t("exCount") +
       '</span></div><div class="stat"><b>' + (LESSONS.length + 1) + "</b><span>" + t("diagrams") + '</span></div><div class="stat"><b>' + solvedCount() + "</b><span>" + t("solvedCount") + "</span></div></div></section>";
+    h += syncNote();
     h += "<h2>" + t("path") + '</h2><div class="cards">';
     LESSONS.forEach((l, i) => {
       h += '<a class="card" href="#/lesson/' + l.id + '"><div class="num">' + String(i + 1).padStart(2, "0") + "</div><h3>" + esc(L(l.title)) + "</h3><p>" + esc(L(l.summary)) +
@@ -805,6 +927,8 @@
     }
     h += '<p class="footer">' + t("inBrowser") + "</p></div>";
     $("#content").innerHTML = h;
+    const sl = $("#syncLogin");
+    if (sl) sl.onclick = () => { loginNext = "#/sql"; };
   }
 
   function renderPlayground() {
@@ -905,6 +1029,7 @@
         out.innerHTML = tableHtml(user);
         fb.className = "feedback " + (r.ok ? "ok" : "bad");
         fb.textContent = r.msg;
+        track(key, r.ok ? "ok" : "try");
         if (r.ok) {
           box.classList.add("solved");
           $(".ex-status", box).textContent = "✓ " + t("solved");
@@ -922,6 +1047,7 @@
         const open = !sol.classList.toggle("hidden");
         solBtn.textContent = "📖 " + (open ? t("hideSol") : t("showSol"));
         if (!open) return;
+        track(key, "peek");
         let s = "<h5>" + t("answerSql") + "</h5>" + codeBlock(ex.solution);
         if (ex.figure) s += figure(ex.figure, ex.figCaption || "");
         s += "<h5>" + t("howItWorks") + '</h5><ol class="steps">' + L(ex.steps).map((x) => "<li>" + x + "</li>").join("") + "</ol>";

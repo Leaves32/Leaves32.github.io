@@ -7,6 +7,7 @@
 --    • Everyone (even without signing in) can READ posts, comments and photos.
 --    • Only people whose email is in public.family can WRITE.
 --    • Everyone can delete only their own posts, comments and uploads.
+--    • SQL course progress: only signed-in family can see it; each person saves only their own.
 -- =====================================================================
 
 -- ---------- 1. Family members who are allowed to post ----------
@@ -112,3 +113,62 @@ create policy "media: owners can see"    on storage.objects for select to authen
   using (bucket_id = 'media' and owner_id = auth.uid()::text);
 create policy "media: owners can delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and owner_id = auth.uid()::text);
+
+-- ---------- 5. SQL course progress (only signed-in family can see it) ----------
+-- One row per person per exercise. The website never writes this table directly:
+-- it calls the two functions below, which always use the signed-in person's own id.
+create table if not exists public.progress (
+  author_id   uuid not null references auth.users on delete cascade,
+  author_name text not null,
+  ex_key      text not null check (ex_key ~ '^[a-z0-9-]{1,60}:[0-9]{1,3}$'),   -- "<lesson id>:<exercise number>"
+  tries       int  not null default 0,          -- how many times "Check" was pressed
+  solved_at   timestamptz,                      -- first time the answer was right
+  peeked_at   timestamptz,                      -- first time the model answer was opened
+  last_at     timestamptz not null default now(),
+  primary key (author_id, ex_key)
+);
+create index if not exists progress_last_at on public.progress (last_at desc);
+alter table public.progress enable row level security;
+
+drop policy if exists "progress: family can read" on public.progress;
+create policy "progress: family can read" on public.progress for select to authenticated
+  using (public.family_name() is not null);
+-- (no insert / update / delete policies: writing goes only through the functions below)
+
+-- One event from the website: 'try' = checked and wrong, 'ok' = checked and right, 'peek' = opened the answer.
+create or replace function public.track(ex text, what text) returns void
+language plpgsql security definer set search_path = public as $$
+declare who text := public.family_name();
+begin
+  if who is null then raise exception 'Only family members can save progress'; end if;
+  if what is null or what not in ('try', 'ok', 'peek') then raise exception 'Unknown progress event'; end if;
+  insert into public.progress as p (author_id, author_name, ex_key, tries, solved_at, peeked_at)
+  values (auth.uid(), who, ex,
+          case when what = 'peek' then 0 else 1 end,
+          case when what = 'ok'   then now() end,
+          case when what = 'peek' then now() end)
+  on conflict (author_id, ex_key) do update set
+    author_name = excluded.author_name,
+    tries       = p.tries + excluded.tries,
+    solved_at   = coalesce(p.solved_at, excluded.solved_at),
+    peeked_at   = coalesce(p.peeked_at, excluded.peeked_at),
+    last_at     = now();
+end $$;
+
+-- After signing in: uploads exercises already solved on this device (before signing in, or offline).
+create or replace function public.sync_solved(keys text[]) returns void
+language plpgsql security definer set search_path = public as $$
+declare who text := public.family_name();
+begin
+  if who is null then raise exception 'Only family members can save progress'; end if;
+  if coalesce(cardinality(keys), 0) > 1000 then raise exception 'Too many exercises'; end if;
+  insert into public.progress as p (author_id, author_name, ex_key, solved_at)
+  select distinct auth.uid(), who, k, now() from unnest(keys) as k
+  on conflict (author_id, ex_key) do update set solved_at = now()
+    where p.solved_at is null;
+end $$;
+
+revoke execute on function public.track(text, text)    from public, anon;
+revoke execute on function public.sync_solved(text[])  from public, anon;
+grant  execute on function public.track(text, text)    to authenticated;
+grant  execute on function public.sync_solved(text[])  to authenticated;
