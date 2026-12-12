@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 675 285" width="675" height="285" font-family="system-ui,sans-serif"><style>
+.bg{fill:#f8fafc}.card{fill:#fff;stroke:#cbd5e1;stroke-width:1}
+.hdr{fill:#e0e7ff}.t{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#1e293b}
+.th{font:600 12.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#3730a3}
+.h{font:700 15px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#0f172a}
+.s{font:600 13px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#334155}
+.m{font:12px system-ui,-apple-system,'Segoe UI',sans-serif;fill:#64748b}
+.code{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#4338ca}
+.ok{fill:#dcfce7}.bad{fill:#fee2e2}.warn{fill:#fef3c7}.colhl{fill:#c7d2fe;opacity:.45}
+.okt{fill:#15803d}.badt{fill:#b91c1c}.null{fill:#94a3b8;font-style:italic}
+.acc{fill:#4f46e5}.accs{stroke:#4f46e5;fill:none;stroke-width:2}.ln{stroke:#94a3b8;stroke-width:1.5;fill:none}
+.g1{fill:#dbeafe}.g2{fill:#fef3c7}.g3{fill:#dcfce7}.g4{fill:#fce7f3}
+.pill{fill:#eef2ff;stroke:#a5b4fc}.dim{opacity:.35}.cut{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}
+.vfill{fill:#a5b4fc}.vline{fill:none;stroke:#4338ca;stroke-width:2}.wt{fill:#fff}
+@media (prefers-color-scheme:dark){
+.bg{fill:#0f172a}.card{fill:#1e293b;stroke:#334155}.hdr{fill:#312e81}
+.t{fill:#e2e8f0}.th{fill:#c7d2fe}.h{fill:#f1f5f9}.s{fill:#cbd5e1}.m{fill:#94a3b8}.code{fill:#a5b4fc}
+.ok{fill:#14532d}.bad{fill:#7f1d1d}.warn{fill:#713f12}.colhl{fill:#4338ca;opacity:.35}
+.okt{fill:#4ade80}.badt{fill:#f87171}.null{fill:#64748b}
+.acc{fill:#a5b4fc}.accs{stroke:#a5b4fc}.ln{stroke:#64748b}
+.g1{fill:#1e3a8a}.g2{fill:#713f12}.g3{fill:#14532d}.g4{fill:#831843}
+.pill{fill:#1e1b4b;stroke:#4338ca}.cut{stroke:#f87171}.vfill{fill:#4338ca}.vline{stroke:#a5b4fc}.wt{fill:#0f172a}}
+</style><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" class="acc"/></marker></defs><rect class="bg" width="675" height="285" rx="0"/><text x="30" y="34" class="code" text-anchor="start" >customers c JOIN orders o ON o.customer_id = c.id</text><rect class="card" x="30" y="56" width="300" height="184" rx="8"/><path class="hdr" d="M38,56 h284 a8,8 0 0 1 8,8 v20 h-300 v-20 a8,8 0 0 1 8,-8z"/><rect class="g1" x="31" y="84" width="298" height="26"/><rect class="g1" x="31" y="110" width="298" height="26"/><rect class="g1" x="31" y="136" width="298" height="26"/><rect class="g2" x="31" y="162" width="298" height="26"/><rect class="g2" x="31" y="188" width="298" height="26"/><text x="40" y="75" class="th" text-anchor="start" >c.id</text><text x="40" y="102" class="t" text-anchor="start" >1</text><text x="40" y="128" class="t" text-anchor="start" >1</text><text x="40" y="154" class="t" text-anchor="start" >1</text><text x="40" y="180" class="t" text-anchor="start" >2</text><text x="40" y="206" class="t" text-anchor="start" >2</text><text x="40" y="232" class="t" text-anchor="start" >…</text><text x="100" y="75" class="th" text-anchor="start" >c.name</text><text x="100" y="102" class="t" text-anchor="start" >Li Wei</text><text x="100" y="128" class="t" text-anchor="start" >Li Wei</text><text x="100" y="154" class="t" text-anchor="start" >Li Wei</text><text x="100" y="180" class="t" text-anchor="start" >Wang Fang</text><text x="100" y="206" class="t" text-anchor="start" >Wang Fang</text><text x="100" y="232" class="t" text-anchor="start" >…</text><text x="210" y="75" class="th" text-anchor="start" >o.product</text><text x="210" y="102" class="t" text-anchor="start" >Laptop</text><text x="210" y="128" class="t" text-anchor="start" >Mouse</text><text x="210" y="154" class="t" text-anchor="start" >Desk Lamp</text><text x="210" y="180" class="t" text-anchor="start" >Coffee Beans</text><text x="210" y="206" class="t" text-anchor="start" >Headphones</text><text x="210" y="232" class="t" text-anchor="start" >…</text><line x1="30" x2="330" y1="110" y2="110" class="ln" stroke-opacity=".35"/><line x1="30" x2="330" y1="136" y2="136" class="ln" stroke-opacity=".35"/><line x1="30" x2="330" y1="162" y2="162" class="ln" stroke-opacity=".35"/><line x1="30" x2="330" y1="188" y2="188" class="ln" stroke-opacity=".35"/><line x1="30" x2="330" y1="214" y2="214" class="ln" stroke-opacity=".35"/><text x="30" y="262" class="m" text-anchor="start" >12 rows · 12 行 · 12 dòng</text><path d="M340,105 L395,105" class="accs" marker-end="url(#arr)"/><path d="M340,185 L395,185" class="accs" marker-end="url(#arr)"/><text x="405" y="92" class="code" text-anchor="start" >COUNT(*)</text><text x="405" y="116" class="s" text-anchor="start" >= 12  orders · 订单 · đơn hàng</text><text x="405" y="172" class="code" text-anchor="start" >COUNT(DISTINCT c.id)</text><text x="405" y="196" class="s" text-anchor="start" >= 5  customers · 客户 · khách hàng</text></svg>

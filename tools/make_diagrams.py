@@ -286,6 +286,37 @@ def left_join():
     write("left_join.svg", 800, 380, b)
 
 
+def join_choose():
+    cust = [("1", "Li Wei"), ("2", "Wang Fang"), ("6", "Zhao Lei")]
+    orders = [("1", "1", "Laptop"), ("2", "1", "Mouse"), ("3", "2", "Coffee")]
+    b = table(30, 50, ["id", "name"], cust, [50, 110], "customers c", row_cls={2: "warn"})
+    b += table(290, 50, ["id", "customer_id", "product"], orders, [50, 120, 90], "orders o")
+    y = lambda i: 50 + HH + i * RH + RH / 2
+    for ci, oi in [(0, 0), (0, 1), (1, 2)]:
+        b += f'<path d="M190,{y(ci)} C240,{y(ci)} 240,{y(oi)} 290,{y(oi)}" class="accs"/>'
+    b += text(30, 180, "Zhao Lei: no orders · 没有订单 · không có đơn", "m")
+    matched = [("Li Wei", "Laptop"), ("Li Wei", "Mouse"), ("Wang Fang", "Coffee")]
+    top = 270
+    for x, n, l1, rows, cls in [(30, "① JOIN", "", matched, {}),
+                                (245, "② LEFT JOIN", "", matched + [("Zhao Lei", None)], {3: "warn"}),
+                                (460, "③ LEFT JOIN", "WHERE o.id IS NULL", [("Zhao Lei", None)], {0: "warn"})]:
+        b += text(x, 222, n, "code") + (text(x, 242, l1, "code") if l1 else "")
+        b += table(x, top - 14, ["name", "product"], rows, [95, 90], row_cls=cls)
+    write("join_choose.svg", 675, 410, b)
+
+
+def join_distinct():
+    b = text(30, 34, "customers c JOIN orders o ON o.customer_id = c.id", "code")
+    rows = [("1", "Li Wei", "Laptop"), ("1", "Li Wei", "Mouse"), ("1", "Li Wei", "Desk Lamp"),
+            ("2", "Wang Fang", "Coffee Beans"), ("2", "Wang Fang", "Headphones"), ("…", "…", "…")]
+    b += table(30, 56, ["c.id", "c.name", "o.product"], rows, [60, 110, 130], row_cls={0: "g1", 1: "g1", 2: "g1", 3: "g2", 4: "g2"})
+    b += text(30, 262, "12 rows · 12 行 · 12 dòng", "m")
+    b += arrow(340, 105, 395, 105) + arrow(340, 185, 395, 185)
+    b += text(405, 92, "COUNT(*)", "code") + text(405, 116, "= 12  orders · 订单 · đơn hàng", "s")
+    b += text(405, 172, "COUNT(DISTINCT c.id)", "code") + text(405, 196, "= 5  customers · 客户 · khách hàng", "s")
+    write("join_distinct.svg", 675, 285, b)
+
+
 def subquery():
     b = text(30, 34, "Scalar subquery · 标量子查询 · Truy vấn con vô hướng", "h")
     b += '<rect class="card" x="30" y="60" width="460" height="150" rx="12"/>'
@@ -611,6 +642,6 @@ def project_library():
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, subquery, case, cte, window, dml, functions, set_ops, create_table, view_index_tx,
+    for f in (schema, select, where, order_by, null, aggregate, group_by, inner_join, left_join, join_choose, join_distinct, subquery, case, cte, window, dml, functions, set_ops, create_table, view_index_tx,
               chinook, chinook_sales, project_budget, project_library, favicon):
         f()

@@ -394,7 +394,7 @@ table.result td.num { text-align: right; }
 .setup-box summary { cursor: pointer; color: var(--muted); font-weight: 600; }
 .setup-box pre.code { margin: 8px 0 4px; max-height: 260px; overflow: auto; }
 .data-wrap { margin: 6px 0 14px; border: 1px solid var(--border); border-radius: 10px; }
-.ex-prompt > b { display: block; margin-top: 10px; font-family: var(--mono); font-size: 14px; }
+.ex-prompt > b:has(+ .data-wrap) { display: block; margin-top: 10px; font-family: var(--mono); font-size: 14px; }
 .ex-prompt ul, .ex-prompt ol { margin: 8px 0; padding-left: 22px; }
 table.result.cheat td { white-space: normal; font-family: var(--font); font-size: 14px; vertical-align: top; }
 table.result.cheat td:nth-child(2) { min-width: 200px; }
@@ -445,3 +445,7 @@ code, pre, .editor, table.result, .kbar button, .schema-panel button { font-vari
   .pp-cells { order: 3; max-width: none; justify-content: flex-start; margin-left: 32px; flex: 1; }
   .pp-n { order: 2; }
 }
+
+/* ---------- drill pages: group headings between exercises ---------- */
+.ex-group { margin: 34px 0 12px; font-size: 1.1rem; }
+.ex-head .ex-level { white-space: nowrap; }

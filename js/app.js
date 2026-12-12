@@ -104,6 +104,7 @@
       vi: "Sau phần cơ bản, hãy luyện tập trên một cơ sở dữ liệu <b>quy mô thực</b>: cửa hàng nhạc Chinook có 11 bảng và ~15.000 dòng (nghệ sĩ, album, bài hát, khách hàng, hóa đơn, nhân viên), chạy ngay trong trình duyệt.",
     },
     fixMe: { zh: "这段 SQL 有错误，请改正后提交", en: "This SQL has bugs — fix it, then check", vi: "Đoạn SQL này có lỗi — hãy sửa rồi kiểm tra" },
+    drillLevel: { zh: ["", "简单", "中等", "困难"], en: ["", "Easy", "Medium", "Hard"], vi: ["", "Dễ", "Vừa", "Khó"] },
     reviewQ: { zh: "综合题 {n}", en: "Question {n}", vi: "Câu {n}" },
     step: { zh: "第 {n} 步", en: "Step {n}", vi: "Bước {n}" },
     projects: { zh: "实战项目", en: "Projects", vi: "Dự án thực hành" },
@@ -431,6 +432,7 @@
   // ---------- progress ----------
   let solved = store.get("solved", {});
   const totalEx = LESSONS.reduce((n, l) => n + l.exercises.length, 0);
+  const diagramCount = new Set(JSON.stringify(LESSONS).match(/images\/[\w-]+\.svg/g)).size + 1;   // + the sample-database diagram
   const exKey = (lesson, i) => lesson.id + ":" + i;
   function markSolved(key) { solved[key] = true; store.set("solved", solved); renderChrome(); }
   const solvedCount = () => Object.keys(solved).filter((k) => solved[k]).length;
@@ -908,7 +910,7 @@
     let h = '<div class="article wide"><section class="hero"><div class="eyebrow">SQL · ' + t("courseHome").toUpperCase() + "</div><h1>" + t("sqlCourse") + "</h1><p>" + t("courseIntro") + "</p>";
     h += '<div class="btn-row"><a class="btn primary" href="#/lesson/' + LESSONS[0].id + '">' + t("startL1") + '</a><a class="btn" href="#/playground">' + t("playground") + "</a></div>";
     h += '<div class="stats"><div class="stat"><b>' + LESSONS.length + "</b><span>" + t("topics") + '</span></div><div class="stat"><b>' + totalEx + "</b><span>" + t("exCount") +
-      '</span></div><div class="stat"><b>' + (LESSONS.length + 1) + "</b><span>" + t("diagrams") + '</span></div><div class="stat"><b>' + solvedCount() + "</b><span>" + t("solvedCount") + "</span></div></div></section>";
+      '</span></div><div class="stat"><b>' + diagramCount + "</b><span>" + t("diagrams") + '</span></div><div class="stat"><b>' + solvedCount() + "</b><span>" + t("solvedCount") + "</span></div></div></section>";
     h += syncNote();
     h += "<h2>" + t("path") + '</h2><div class="cards">';
     LESSONS.forEach((l, i) => {
@@ -985,9 +987,10 @@
     h += '<h2 id="exercises">' + t("exercises") + "</h2><p>" + t("exercisesIntro") + "</p>";
     lesson.exercises.forEach((ex, i) => {
       const key = exKey(lesson, i);
+      if (ex.group && (i === 0 || lesson.exercises[i - 1].group !== ex.group)) h += '<h3 class="ex-group">' + esc(L(ex.group)) + "</h3>";
       h += '<div class="exercise' + (solved[key] ? " solved" : "") + '" data-i="' + i + '">' +
         '<div class="ex-head"><span class="ex-badge">' + (idx + 1) + "." + (i + 1) + '</span><span class="ex-title">' + esc(L(ex.title)) +
-        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : lesson.review ? t("reviewQ", { n: i + 1 }) : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
+        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : lesson.review ? t("reviewQ", { n: i + 1 }) : lesson.drill ? "★".repeat(ex.stars) + "☆".repeat(3 - ex.stars) + " " + L(UI.drillLevel)[ex.stars] : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
         '<div class="ex-body"><div class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</div>" +
         (ex.setup ? '<details class="setup-box"><summary>' + t("setupDone") + "</summary>" + codeBlock(ex.setup) + "</details>" : "") +
         toolsHtml() + '<textarea class="editor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>' +
@@ -1014,10 +1017,12 @@
 
     c.querySelectorAll(".exercise").forEach((box) => {
       const i = +box.dataset.i, ex = lesson.exercises[i], key = exKey(lesson, i);
+      const dbName = ex.db || lesson.db;   // one exercise can use another database than its lesson
       const ed = $(".editor", box), out = $(".ex-output", box), fb = $(".feedback", box), sol = $(".solution", box);
       const draftKey = "draft:" + key;
       const starter = ex.starter ? "-- " + t("fixMe") + "\n" + ex.starter : "-- " + t("writeHere") + "\n";
       ed.value = store.get(draftKey, starter);
+      if (ex.starter) ed.rows = starter.split("\n").length + 2;   // show the whole buggy query without scrolling
       ed.addEventListener("input", () => store.set(draftKey, ed.value));
 
       const setup = ex.setup;
