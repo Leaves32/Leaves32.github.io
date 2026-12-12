@@ -75,6 +75,7 @@ git add -A && git commit -m "New post" && git push
 | `js/db.js` | Sample database used by the SQL course |
 | `js/lessons-*.js` | SQL lessons and exercises (zh / en / vi); `lessons-5.js` uses the real database, `lessons-6.js` holds the two projects |
 | `js/review-*.js`, `js/join-drill.js` | Extra practice: reviews of lessons 1–6, and the two JOIN drill sets |
+| `js/rewards.js` | Points, plant levels, streaks, badges, confetti and sounds |
 | `js/sql-help.js` | Friendly explanations for common SQLite errors |
 | `data/chinook.sqlite` | Real practice database — [Chinook](https://github.com/lerocha/chinook-database) by Luis Rocha, MIT license (`data/CHINOOK_LICENSE.md`) |
 | `images/*.svg` | Lesson diagrams — regenerate with `python3 tools/make_diagrams.py` |

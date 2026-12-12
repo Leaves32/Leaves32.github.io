@@ -61,6 +61,7 @@
     schemaTitle: { zh: "示例数据库", en: "Sample database", vi: "Cơ sở dữ liệu mẫu" },
     pgIntro: { zh: "自由练习：这里可以对示例数据库运行任何 SQL。", en: "Free practice: run any SQL against the sample database.", vi: "Luyện tập tự do: chạy bất kỳ câu SQL nào trên cơ sở dữ liệu mẫu." },
     writeHere: { zh: "在这里写你的 SQL", en: "Write your SQL here", vi: "Viết câu SQL của bạn ở đây" },
+    goOn: { zh: "继续：第 {n} 课 →", en: "Continue: Lesson {n} →", vi: "Học tiếp: Bài {n} →" },
     startL1: { zh: "开始第 1 课 →", en: "Start Lesson 1 →", vi: "Bắt đầu Bài 1 →" },
     topics: { zh: "个知识点", en: "topics", vi: "chủ đề" },
     exCount: { zh: "道练习题", en: "exercises", vi: "bài tập" },
@@ -417,16 +418,16 @@
     if (user.columns.length !== expected.columns.length)
       return { ok: false, msg: t("wrongCols", { a: user.columns.length, b: expected.columns.length }) };
     if (user.values.length !== expected.values.length)
-      return { ok: false, msg: t("wrongRows", { a: user.values.length, b: expected.values.length }) };
+      return { ok: false, near: false, msg: t("wrongRows", { a: user.values.length, b: expected.values.length }) };
     const a = user.values.map((r) => JSON.stringify(r.map(norm)));
     const b = expected.values.map((r) => JSON.stringify(r.map(norm)));
     const same = (x, y) => x.every((v, i) => v === y[i]);
     if (ordered) {
       if (same(a, b)) return { ok: true, msg: t("correct") };
       if (same([...a].sort(), [...b].sort())) return { ok: false, msg: t("wrongOrder") };
-      return { ok: false, msg: t("wrongVals") };
+      return { ok: false, near: true, msg: t("wrongVals") };
     }
-    return same([...a].sort(), [...b].sort()) ? { ok: true, msg: t("correct") } : { ok: false, msg: t("wrongVals") };
+    return same([...a].sort(), [...b].sort()) ? { ok: true, msg: t("correct") } : { ok: false, near: true, msg: t("wrongVals") };
   }
 
   // ---------- progress ----------
@@ -436,7 +437,7 @@
   const exKey = (lesson, i) => lesson.id + ":" + i;
   function markSolved(key) { solved[key] = true; store.set("solved", solved); renderChrome(); }
   const solvedCount = () => Object.keys(solved).filter((k) => solved[k]).length;
-  const dots = (lesson) => lesson.exercises.map((_, i) => '<i class="' + (solved[exKey(lesson, i)] ? "on" : "") + '"></i>').join("");
+  const rewards = makeRewards({ store, L, esc, lessons: LESSONS, exKey, getSolved: () => solved });
   const allPosts = () => POSTS.concat(remotePosts);
   const findPost = (id) => allPosts().find((p) => p.id === id);
   const sortedPosts = () => allPosts().sort((a, b) => { const x = a.ts || a.date, y = b.ts || b.date; return x < y ? 1 : x > y ? -1 : 0; });
@@ -447,7 +448,6 @@
     document.documentElement.lang = { zh: "zh-CN", en: "en", vi: "vi" }[lang];
     document.querySelectorAll(".lang-switch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
     $("#siteTitle").textContent = L(SITE.title);
-    $("#progressPill").textContent = t("progress", { a: solvedCount(), b: totalEx });
 
     const r = currentRoute();
     const link = (href, active, icon, label, extra) =>
@@ -461,10 +461,17 @@
     LESSONS.forEach((l, i) => {
       if (l.db === "chinook" && (i === 0 || LESSONS[i - 1].db !== "chinook")) h += "<h4>" + t("realDb") + "</h4>";
       if (l.project && (i === 0 || !LESSONS[i - 1].project)) h += "<h4>" + t("projects") + "</h4>";
-      h += link("#/lesson/" + l.id, r.id === l.id && r.page === "lesson", i + 1, esc(L(l.title)), '<span class="done-dots">' + dots(l) + "</span>");
+      h += link("#/lesson/" + l.id, r.id === l.id && r.page === "lesson", rewards.navNum(l, i + 1), esc(L(l.title)), rewards.navCount(l));
     });
     h += link("#/playground", r.page === "playground", "▶", t("playground"));
     $("#sidebar").innerHTML = h;
+  }
+  // Keep the current lesson visible in the (long) sidebar.
+  function showActiveLink() {
+    const sb = $("#sidebar"), a = $("a.active", sb);
+    if (!a) return;
+    const top = a.offsetTop - sb.offsetTop * (a.offsetParent === sb ? 0 : 1);
+    if (top < sb.scrollTop + 10 || top + a.offsetHeight > sb.scrollTop + sb.clientHeight - 10) sb.scrollTop = top - sb.clientHeight / 2;
   }
 
   // ---------- routing ----------
@@ -479,6 +486,7 @@
 
   function render() {
     const r = currentRoute();
+    rewards.closeDialog();
     renderChrome();
     const titleBits = [L(SITE.title)];
     if (r.page === "lesson") { const l = LESSONS.find((x) => x.id === r.id); renderLesson(l); titleBits.unshift(L(l.title)); }
@@ -492,6 +500,8 @@
     else renderHome();
     document.title = titleBits.join(" · ");
     document.body.classList.remove("nav-open");
+    rewards.refreshPills(false);
+    showActiveLink();
     window.scrollTo(0, 0);
   }
 
@@ -798,7 +808,7 @@
       if (error) throw error;
       let added = false;
       data.forEach((r) => { if (KNOWN_KEYS.has(r.ex_key) && !solved[r.ex_key]) { solved[r.ex_key] = true; added = true; } });
-      if (added) { store.set("solved", solved); renderChrome(); }
+      if (added) { store.set("solved", solved); renderChrome(); rewards.refreshPills(false); }
     } catch (e) { console.error(e); }
   }
 
@@ -908,14 +918,17 @@
 
   function renderCourse() {
     let h = '<div class="article wide"><section class="hero"><div class="eyebrow">SQL · ' + t("courseHome").toUpperCase() + "</div><h1>" + t("sqlCourse") + "</h1><p>" + t("courseIntro") + "</p>";
-    h += '<div class="btn-row"><a class="btn primary" href="#/lesson/' + LESSONS[0].id + '">' + t("startL1") + '</a><a class="btn" href="#/playground">' + t("playground") + "</a></div>";
+    const todo = solvedCount() ? LESSONS.findIndex((l) => !rewards.complete(l)) : 0;
+    const start = LESSONS[Math.max(0, todo)];
+    h += '<div class="btn-row"><a class="btn primary" href="#/lesson/' + start.id + '">' + (solvedCount() ? t("goOn", { n: LESSONS.indexOf(start) + 1 }) : t("startL1")) + '</a><a class="btn" href="#/playground">' + t("playground") + "</a></div>";
     h += '<div class="stats"><div class="stat"><b>' + LESSONS.length + "</b><span>" + t("topics") + '</span></div><div class="stat"><b>' + totalEx + "</b><span>" + t("exCount") +
       '</span></div><div class="stat"><b>' + diagramCount + "</b><span>" + t("diagrams") + '</span></div><div class="stat"><b>' + solvedCount() + "</b><span>" + t("solvedCount") + "</span></div></div></section>";
     h += syncNote();
+    h += rewards.panel();
     h += "<h2>" + t("path") + '</h2><div class="cards">';
     LESSONS.forEach((l, i) => {
       h += '<a class="card" href="#/lesson/' + l.id + '"><div class="num">' + String(i + 1).padStart(2, "0") + "</div><h3>" + esc(L(l.title)) + "</h3><p>" + esc(L(l.summary)) +
-        '</p><div class="card-foot">' + dots(l) + "</div></a>";
+        '</p><div class="card-foot">' + rewards.meter(l) + "</div></a>";
     });
     h += "</div><h2>" + t("schemaTitle") + "</h2><p>" + t("schemaText") + "</p>" + figure("images/schema.svg", UI.schemaCap);
     const firstReal = LESSONS.find((l) => l.db === "chinook");
@@ -971,7 +984,9 @@
     h += '<div class="eyebrow">' + t("lesson", { n: idx + 1 }).toUpperCase() + "</div>";
     h += "<h1>" + esc(L(lesson.title)) + "</h1>";
     h += '<p class="lede">' + esc(L(lesson.summary)) + "</p>";
+    h += '<div class="lesson-bar">' + rewards.lessonBar(lesson) + "</div>";
 
+    const kps = rewards.points(lesson);
     lesson.sections.forEach((s, si) => {
       if (s.h) h += "<h2>" + L(s.h) + "</h2>";
       if (s.html) h += L(s.html);
@@ -982,6 +997,8 @@
         h += '<div class="example"><div class="ex-note">' + L(s.example.note) + "</div>" + codeBlock(s.example.sql) +
           '<div class="ex-actions"><button class="btn primary" data-try="' + si + '">▶ ' + t("tryIt") + '</button></div><div class="ex-output" data-out="' + si + '"></div></div>';
       }
+      const k = kps.findIndex((p) => p.to === si);
+      if (k >= 0) h += rewards.kpBlock(lesson, k);
     });
 
     h += '<h2 id="exercises">' + t("exercises") + "</h2><p>" + t("exercisesIntro") + "</p>";
@@ -990,7 +1007,7 @@
       if (ex.group && (i === 0 || lesson.exercises[i - 1].group !== ex.group)) h += '<h3 class="ex-group">' + esc(L(ex.group)) + "</h3>";
       h += '<div class="exercise' + (solved[key] ? " solved" : "") + '" data-i="' + i + '">' +
         '<div class="ex-head"><span class="ex-badge">' + (idx + 1) + "." + (i + 1) + '</span><span class="ex-title">' + esc(L(ex.title)) +
-        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : lesson.review ? t("reviewQ", { n: i + 1 }) : lesson.drill ? "★".repeat(ex.stars) + "☆".repeat(3 - ex.stars) + " " + L(UI.drillLevel)[ex.stars] : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : "") + "</span></div>" +
+        '</span><span class="ex-level">' + (lesson.project ? t("step", { n: i + 1 }) : lesson.review ? t("reviewQ", { n: i + 1 }) : lesson.drill ? "★".repeat(ex.stars) + "☆".repeat(3 - ex.stars) + " " + L(UI.drillLevel)[ex.stars] : t(UI.level[i + 1])) + '</span><span class="ex-status">' + (solved[key] ? "✓ " + t("solved") : '<span class="ex-pts">+' + rewards.exPoints(lesson, i) + " " + rewards.pts() + "</span>") + "</span></div>" +
         '<div class="ex-body"><div class="ex-prompt">' + L(ex.prompt) + (ex.check ? ' <small class="muted">' + t("checkQuery", { q: "<code>" + esc(ex.check) + "</code>" }) + "</small>" : "") + "</div>" +
         (ex.setup ? '<details class="setup-box"><summary>' + t("setupDone") + "</summary>" + codeBlock(ex.setup) + "</details>" : "") +
         toolsHtml() + '<textarea class="editor" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>' +
@@ -1007,6 +1024,14 @@
       (next ? '<a class="next" href="#/lesson/' + next.id + '"><small>' + t("next") + " →</small>" + esc(L(next.title)) + "</a>" : '<span class="placeholder"></span>') +
       "</nav></article>";
     c.innerHTML = h;
+
+    c.onclick = (e) => {
+      const kp = e.target.closest("[data-kp]"), go = e.target.closest("[data-go]"), jump = e.target.closest("[data-jump]");
+      if (kp) rewards.onRead(lesson, +kp.dataset.kp, kp);
+      const n = go ? +go.dataset.go : jump ? lesson.exercises.findIndex((_, i) => !solved[exKey(lesson, i)]) : -1;
+      const box = n >= 0 && c.querySelectorAll(".exercise")[n];
+      if (box) { box.scrollIntoView({ block: "start" }); box.classList.remove("hello"); void box.offsetWidth; box.classList.add("hello"); }
+    };
 
     c.querySelectorAll("[data-try]").forEach((btn) => {
       const si = btn.dataset.try;
@@ -1032,20 +1057,24 @@
         const user = runSql(ed.value, ex.check, dbName, setup);
         const r = compare(user, runSql(ex.solution, ex.check, dbName, setup), ex.ordered);
         out.innerHTML = tableHtml(user);
+        const isNew = !solved[key];
         fb.className = "feedback " + (r.ok ? "ok" : "bad");
         fb.textContent = r.msg;
         track(key, r.ok ? "ok" : "try");
         if (r.ok) {
           box.classList.add("solved");
           $(".ex-status", box).textContent = "✓ " + t("solved");
-          markSolved(key);
-        }
+          if (isNew) { box.classList.remove("cheer-card"); void box.offsetWidth; box.classList.add("cheer-card"); }
+          $(".pulse", box)?.classList.remove("pulse");
+          rewards.onCorrect(lesson, i, isNew, () => markSolved(key), checkBtn, fb);
+        } else rewards.onWrong(lesson, i, r.near, box, fb);
       }, dbName);
       wireEditor(ed, run);
       wireTools($(".ex-body", box), ed, () => dbName, setup);
       box.querySelector('[data-act="run"]').onclick = run;
-      box.querySelector('[data-act="check"]').onclick = check;
-      box.querySelector('[data-act="hint"]').onclick = () => $(".hint-box", box).classList.toggle("hidden");
+      const checkBtn = box.querySelector('[data-act="check"]');
+      checkBtn.onclick = check;
+      box.querySelector('[data-act="hint"]').onclick = (e) => { e.currentTarget.classList.remove("pulse"); $(".hint-box", box).classList.toggle("hidden"); };
       box.querySelector('[data-act="reset"]').onclick = () => { ed.value = starter; store.set(draftKey, starter); out.innerHTML = ""; fb.classList.add("hidden"); };
       const solBtn = box.querySelector('[data-act="sol"]');
       solBtn.onclick = () => withDb(sol, () => {
