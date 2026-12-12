@@ -1,7 +1,7 @@
-// Rewards for the SQL course: points, plant levels, streaks, badges, confetti, sounds · 中文 / English / Tiếng Việt
+// Rewards for the SQL course: points, a growing schnauzer, streaks, badges, confetti, sounds · 中文 / English / Tiếng Việt
 // Points come straight from what is solved / read, so progress made before this feature counts too.
 // Only days, best runs and the sound setting are stored on their own (localStorage key "game").
-/* global window, document */
+/* global window, document, schnauzer */
 function makeRewards(ctx) {
   "use strict";
   const { store, L, esc, lessons, exKey, getSolved } = ctx;
@@ -30,15 +30,21 @@ function makeRewards(ctx) {
     days: { zh: "{n} 天", en: "{n}", vi: "{n} ngày" },
     total: { zh: "总积分", en: "total points", vi: "tổng điểm" },
     levelUp: { zh: "升级了！Lv.{n} {name}", en: "Level up! Lv.{n} {name}", vi: "Lên cấp! Lv.{n} {name}" },
-    levelSub: { zh: "你的小植物长大了", en: "Your plant has grown", vi: "Cây của bạn đã lớn thêm" },
-    toNext: { zh: "再得 {n} 分长成 {icon} {name}", en: "{n} points until {icon} {name}", vi: "Còn {n} điểm nữa thành {icon} {name}" },
+    levelSub: { zh: "你的小雪纳瑞长大了，汪！", en: "Your schnauzer has grown. Woof!", vi: "Chú schnauzer của bạn đã lớn thêm. Gâu!" },
+    toNext: { zh: "再得 {n} 分变成 {icon} {name}", en: "{n} points until {icon} {name}", vi: "Còn {n} điểm nữa thành {icon} {name}" },
     maxLevel: { zh: "已经长到最高级啦！", en: "Fully grown — top level!", vi: "Đã lớn hết cỡ — cấp cao nhất!" },
-    goal: { zh: "今日目标", en: "Today's goal", vi: "Mục tiêu hôm nay" },
-    goalDone: { zh: "今日目标完成！", en: "Today's goal reached!", vi: "Đạt mục tiêu hôm nay!" },
+    goal: { zh: "今日骨头", en: "Today's bones", vi: "Xương hôm nay" },
+    goalDone: { zh: "今天的骨头集齐啦！", en: "All of today's bones collected!", vi: "Đã đủ xương hôm nay!" },
     goalSub: { zh: "今天学了 {n} 样，休息一下也可以", en: "{n} things learned today — a break is fine too", vi: "Hôm nay học {n} mục — nghỉ một chút cũng được" },
     dayFirst: { zh: "今天的第一步 ✓", en: "First step of the day ✓", vi: "Bước đầu tiên hôm nay ✓" },
     dayStreak: { zh: "连续学习 {n} 天", en: "{n} days in a row", vi: "Học {n} ngày liên tiếp" },
     badgeNew: { zh: "获得徽章：{name}", en: "New badge: {name}", vi: "Huy hiệu mới: {name}" },
+    pet: { zh: "摸摸小雪纳瑞", en: "Pet the schnauzer", vi: "Vuốt ve chú schnauzer" },
+    album: { zh: "成长相册", en: "Growing up", vi: "Album trưởng thành" },
+    here: { zh: "现在", en: "Now", vi: "Hiện tại" },
+    sayStart: { zh: "汪！今天想学什么？", en: "Woof! What shall we learn today?", vi: "Gâu! Hôm nay mình học gì nào?" },
+    sayMore: { zh: "再学 {n} 样，就集齐今天的骨头啦！", en: "{n} more and we have all of today's bones!", vi: "Thêm {n} mục nữa là đủ xương hôm nay!" },
+    sayDone: { zh: "骨头集齐啦，今天真棒！", en: "All bones collected. Great day!", vi: "Đủ xương rồi, hôm nay giỏi quá!" },
     panel: { zh: "我的成就", en: "My achievements", vi: "Thành tích của tôi" },
     badges: { zh: "徽章", en: "Badges", vi: "Huy hiệu" },
     week: { zh: "最近 7 天", en: "Last 7 days", vi: "7 ngày gần đây" },
@@ -46,9 +52,9 @@ function makeRewards(ctx) {
     soundOff: { zh: "音效：关", en: "Sound: off", vi: "Âm thanh: tắt" },
   };
   const PRAISE = {
-    zh: ["漂亮！", "太棒了！", "完全正确！", "就是这样！", "厉害！", "稳！"],
-    en: ["Beautiful!", "Excellent!", "Spot on!", "That's it!", "Brilliant!", "Nailed it!"],
-    vi: ["Tuyệt đẹp!", "Xuất sắc!", "Chính xác!", "Đúng rồi!", "Giỏi quá!", "Chuẩn luôn!"],
+    zh: ["漂亮！", "太棒了！", "完全正确！", "就是这样！", "厉害！", "汪！真聪明！"],
+    en: ["Beautiful!", "Excellent!", "Spot on!", "That's it!", "Brilliant!", "Woof! Clever!"],
+    vi: ["Tuyệt đẹp!", "Xuất sắc!", "Chính xác!", "Đúng rồi!", "Giỏi quá!", "Gâu! Thông minh quá!"],
   };
   const t = (k, v) => { let s = L(W[k]); for (const x in v || {}) s = s.replace("{" + x + "}", v[x]); return s; };
   let lastPraise = -1;
@@ -85,22 +91,23 @@ function makeRewards(ctx) {
   const solvedCount = () => lessons.reduce((n, l) => n + doneIn(l), 0);
   const readCount = () => lessons.reduce((n, l) => n + points(l).filter((_, k) => read[kpKey(l, k)]).length, 0);
 
-  // ---------- levels: a plant that grows ----------
+  // ---------- levels: a schnauzer that grows up (drawn in js/schnauzer.js) ----------
   const LEVELS = [
-    [0, "🌰", { zh: "种子", en: "Seed", vi: "Hạt giống" }],
-    [40, "🌱", { zh: "嫩芽", en: "Sprout", vi: "Mầm non" }],
-    [120, "🌿", { zh: "长叶", en: "Leafy", vi: "Ra lá" }],
-    [260, "🍀", { zh: "幸运草", en: "Lucky clover", vi: "Cỏ may mắn" }],
-    [460, "🪴", { zh: "小树苗", en: "Sapling", vi: "Cây non" }],
-    [720, "🌳", { zh: "大树", en: "Big tree", vi: "Cây lớn" }],
-    [1050, "🌸", { zh: "开花", en: "In bloom", vi: "Nở hoa" }],
-    [1450, "🍎", { zh: "结果", en: "Bearing fruit", vi: "Kết trái" }],
+    [0, { zh: "贪睡奶狗", en: "Sleepy pup", vi: "Cún ngái ngủ" }],
+    [40, { zh: "好奇宝宝", en: "Curious pup", vi: "Cún tò mò" }],
+    [120, { zh: "长出小胡子", en: "First beard", vi: "Cún mọc râu" }],
+    [260, { zh: "小探险家", en: "Little explorer", vi: "Nhà thám hiểm nhí" }],
+    [460, { zh: "寻骨能手", en: "Bone finder", vi: "Thợ tìm xương" }],
+    [720, { zh: "领结明星", en: "Bow-tie star", vi: "Ngôi sao thắt nơ" }],
+    [1050, { zh: "学霸汪", en: "Top scholar", vi: "Cún học giả" }],
+    [1450, { zh: "雪纳瑞之王", en: "Schnauzer royalty", vi: "Vua schnauzer" }],
   ];
+  const dogIcon = (n, mood) => schnauzer(n, { icon: true, mood });
   const level = (p = total()) => {
     let i = 0;
     while (i + 1 < LEVELS.length && p >= LEVELS[i + 1][0]) i++;
     const a = LEVELS[i], b = LEVELS[i + 1];
-    return { n: i + 1, icon: a[1], name: L(a[2]), next: b && { need: b[0] - p, icon: b[1], name: L(b[2]) }, pct: b ? Math.round(100 * (p - a[0]) / (b[0] - a[0])) : 100 };
+    return { n: i + 1, name: L(a[1]), next: b && { need: b[0] - p, icon: dogIcon(i + 2), name: L(b[1]) }, pct: b ? Math.round(100 * (p - a[0]) / (b[0] - a[0])) : 100 };
   };
 
   // ---------- days & streak ----------
@@ -155,6 +162,13 @@ function makeRewards(ctx) {
     g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
     o.connect(g).connect(ac.destination); o.start(s); o.stop(s + dur + 0.02);
   }
+  function woof(at, pitch = 1) {   // a small dog's "arf"
+    const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), s = ac.currentTime + at;
+    o.type = "sawtooth"; o.frequency.setValueAtTime(330 * pitch, s); o.frequency.exponentialRampToValueAtTime(620 * pitch, s + 0.035); o.frequency.exponentialRampToValueAtTime(240 * pitch, s + 0.14);
+    f.type = "bandpass"; f.frequency.value = 1050 * pitch; f.Q.value = 1.1;
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.2, s + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.16);
+    o.connect(f).connect(g).connect(ac.destination); o.start(s); o.stop(s + 0.18);
+  }
   function play(kind, step = 0) {
     if (!game.sound) return;
     wake(); if (!ac) return;
@@ -165,12 +179,13 @@ function makeRewards(ctx) {
       else if (kind === "again") [659.25, 880].forEach((f, i) => tone(f, i * 0.07, 0.22, 0.08));
       else if (kind === "bad") tone(196, 0, 0.16, 0.06, "sine");
       else if (kind === "toast") [1046.5, 1568].forEach((f, i) => tone(f, i * 0.08, 0.26, 0.06, "sine"));
+      else if (kind === "woof") { woof(0, step < 4 ? 1.35 : 1); woof(0.19, step < 4 ? 1.5 : 1.12); }   // puppies sound higher
       else if (kind === "lesson") [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.38], [783.99, 0.52], [1046.5, 0.64], [1318.5, 0.64], [1568, 0.64]].forEach(([f, a]) => tone(f, a, a > 0.6 ? 0.9 : 0.3, 0.08));
     } catch (e) { /* sound is optional */ }
   }
   const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* optional */ } };
 
-  // ---------- confetti: leaves and paper ----------
+  // ---------- confetti: paw prints, bones, paper (and hearts when petted) ----------
   const COLORS = ["#22c55e", "#86efac", "#4f46e5", "#a5b4fc", "#f59e0b", "#fcd34d", "#f472b6"];
   let cv = null, cx = null, bits = [], raf = 0;
   function frame() {
@@ -182,14 +197,18 @@ function makeRewards(ctx) {
       b.vy += 0.2; b.vx *= 0.982; b.vy *= 0.985; b.x += b.vx + Math.sin(b.life / 9 + b.r) * 0.6; b.y += b.vy; b.r += b.vr; b.life--;
       cx.save(); cx.globalAlpha = Math.min(1, b.life / 22); cx.translate(b.x, b.y); cx.rotate(b.r); cx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(b.life / 7 + b.r)));
       cx.fillStyle = b.c; cx.beginPath();
-      if (b.leaf) { cx.moveTo(-b.s, 0); cx.quadraticCurveTo(0, -b.s * 0.95, b.s, 0); cx.quadraticCurveTo(0, b.s * 0.95, -b.s, 0); }
+      const z = b.s, dot = (x, y, r) => { cx.moveTo(x * z + r * z, y * z); cx.arc(x * z, y * z, r * z, 0, 6.3); };
+      if (b.kind === "paw") { dot(0, 0.35, 0.62); dot(-0.85, -0.2, 0.27); dot(-0.32, -0.72, 0.29); dot(0.32, -0.72, 0.29); dot(0.85, -0.2, 0.27); }
+      else if (b.kind === "bone") { dot(-0.85, -0.3, 0.36); dot(-0.85, 0.3, 0.36); dot(0.85, -0.3, 0.36); dot(0.85, 0.3, 0.36); cx.rect(-0.85 * z, -0.3 * z, 1.7 * z, 0.6 * z); }
+      else if (b.kind === "heart") { cx.moveTo(0, z); cx.bezierCurveTo(-z * 1.7, -z * 0.2, -z * 0.7, -z * 1.3, 0, -z * 0.4); cx.bezierCurveTo(z * 0.7, -z * 1.3, z * 1.7, -z * 0.2, 0, z); }
       else cx.rect(-b.s * 0.55, -b.s * 0.35, b.s * 1.1, b.s * 0.7);
       cx.fill(); cx.restore();
     }
     if (bits.length) raf = requestAnimationFrame(frame);
     else { raf = 0; cv.remove(); cv = null; }
   }
-  function burst(x, y, n, speed = 9, spread = Math.PI * 0.95, dir = -Math.PI / 2) {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  function burst(x, y, n, speed = 9, spread = Math.PI * 0.95, dir = -Math.PI / 2, only) {
     if (reduced()) return;
     if (!cv) {
       cv = document.createElement("canvas"); cv.className = "fx-canvas"; cv.setAttribute("aria-hidden", "true");
@@ -199,7 +218,9 @@ function makeRewards(ctx) {
     }
     for (let i = 0; i < n && bits.length < 420; i++) {
       const a = dir + (Math.random() - 0.5) * spread, v = speed * (0.45 + Math.random() * 0.85);
-      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.3, s: 5 + Math.random() * 5, c: COLORS[Math.floor(Math.random() * COLORS.length)], leaf: Math.random() < 0.55, life: 70 + Math.random() * 50 });
+      const kind = only || pick(["paw", "paw", "bone", "paper", "paper"]), still = kind === "heart";
+      bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: still ? 0 : Math.random() * 6.3, vr: still ? 0 : (Math.random() - 0.5) * 0.3, s: (kind === "paper" ? 5 : 6) + Math.random() * 5,
+        c: kind === "heart" ? pick(["#f43f5e", "#f472b6", "#fb7185"]) : kind === "bone" ? pick(["#f2d39b", "#e9bd72"]) : pick(COLORS), kind, life: 70 + Math.random() * 50 });
     }
     if (!raf) raf = requestAnimationFrame(frame);
   }
@@ -216,8 +237,9 @@ function makeRewards(ctx) {
   let shown = null, countTimer = 0;
   function paintPills(n) {
     const lv = level(n);
+    const icon = dogIcon(lv.n);
     document.querySelectorAll(".pts-pill").forEach((p) => {
-      p.innerHTML = '<span class="pts-ico">' + lv.icon + '</span><b>' + n + '</b><i class="pts-bar"><i style="width:' + lv.pct + '%"></i></i>';
+      p.innerHTML = '<span class="pts-ico">' + icon + '</span><b>' + n + '</b><i class="pts-bar"><i style="width:' + lv.pct + '%"></i></i>';
       p.setAttribute("aria-label", "Lv." + lv.n + " " + lv.name + " · " + n + " " + t("pts"));
       p.title = "Lv." + lv.n + " " + lv.name + " · " + n + " " + t("pts");
     });
@@ -297,7 +319,7 @@ function makeRewards(ctx) {
     const n = lessons.indexOf(lesson), next = lessons[n + 1], p = total(), lv = level(p), s = streak();
     const d = document.createElement("div");
     d.className = "win-dialog"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "winTitle");
-    d.innerHTML = '<div class="win-card"><div class="win-plant">' + lv.icon + '</div><h2 id="winTitle">' + t("lessonDone", { n: n + 1 }) + '</h2><p class="win-name">' + esc(L(lesson.title)) + "</p><p>" +
+    d.innerHTML = '<div class="win-card"><button class="dog-btn win-dog" data-pet aria-label="' + t("pet") + '">' + schnauzer(lv.n, { full: true, mood: "happy" }) + '</button><h2 id="winTitle">' + t("lessonDone", { n: n + 1 }) + '</h2><p class="win-name">' + esc(L(lesson.title)) + "</p><p>" +
       t("lessonSub", { n: lesson.exercises.length }) + '</p><div class="win-stats"><div><b>+' + lessonPts(lesson) + "</b><span>" + t("earned") + "</span></div><div><b>" + p + "</b><span>" + t("total") +
       "</span></div><div><b>🔥 " + t("days", { n: s }) + "</b><span>" + t("streak") + '</span></div></div><div class="lv-line"><b>Lv.' + lv.n + " " + esc(lv.name) + '</b><div class="lv-bar"><i style="width:' + lv.pct + '%"></i></div><span>' +
       (levelUp ? "✨ " + t("levelSub") : lv.next ? t("toNext", { n: lv.next.need, icon: lv.next.icon, name: lv.next.name }) : t("maxLevel")) + '</span></div><div class="btn-row">' +
@@ -307,6 +329,7 @@ function makeRewards(ctx) {
     document.body.appendChild(d);
     document.addEventListener("keydown", onKey);
     d.querySelector(".btn").focus({ preventScroll: true });
+    if (levelUp) setTimeout(() => play("woof", lv.n), 1300);
     play("lesson"); buzz([30, 50, 30, 50, 80]); rain();
   }
 
@@ -318,11 +341,11 @@ function makeRewards(ctx) {
     const b0 = earned(), l0 = level().n, n0 = todayItems();
     change(); logDay(key); save();
     const lv = level(), n1 = todayItems(), up = lv.n > l0;
-    if (up && !quiet) toast(lv.icon, t("levelUp", { n: lv.n, name: lv.name }), t("levelSub"));
+    if (up && !quiet) toast(dogIcon(lv.n, "happy"), t("levelUp", { n: lv.n, name: lv.name }), t("levelSub"));
     const b1 = earned();
     BADGES.filter((b) => b1.has(b.id) && !b0.has(b.id)).forEach((b) => toast(b.icon, t("badgeNew", { name: L(b.name) })));
     if (n0 === 0 && n1 === 1) toast("🔥", t("dayFirst"), streak() > 1 ? t("dayStreak", { n: streak() }) : "");
-    if (n0 < GOAL && n1 >= GOAL) toast("🎯", t("goalDone"), t("goalSub", { n: n1 }));
+    if (n0 < GOAL && n1 >= GOAL) toast("🦴", t("goalDone"), t("goalSub", { n: n1 }));
     return up;
   }
   // markSolved() stores the answer; `isNew` = first time this question is right.
@@ -338,7 +361,7 @@ function makeRewards(ctx) {
     const anyI = nextI >= 0 ? nextI : lesson.exercises.findIndex((_, j) => !getSolved()[exKey(lesson, j)]);
     const next = lessons[lessons.indexOf(lesson) + 1];
     fb.className = "feedback ok win";
-    fb.innerHTML = '<svg class="win-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg><div class="win-text"><b>' +
+    fb.innerHTML = '<span class="win-face">' + dogIcon(level().n, "happy") + '<svg class="win-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 15-17"/></svg></span><div class="win-text"><b>' +
       (firstTry ? t("first") + " " : "") + praise() + "</b><span>" + (isNew ? t("ok") : t("again")) + "</span>" +
       (isNew && combo >= 2 ? '<em class="combo">' + t("combo", { n: combo }) + "</em>" : "") + "</div>" +
       (anyI >= 0 ? '<button class="btn primary win-next" data-go="' + anyI + '">' + t("next") + "</button>" : next ? '<a class="btn primary win-next" href="#/lesson/' + next.id + '">' + t("nextLesson") + "</a>" : "");
@@ -356,7 +379,7 @@ function makeRewards(ctx) {
     void fb.offsetWidth;   // restart the animation on a second miss
     fb.classList.add("shake");
     const extra = missed[key] >= 2 ? t("hintNudge") : near ? t("close") : "";
-    if (extra) { const s = document.createElement("div"); s.className = "cheer"; s.textContent = extra; fb.appendChild(s); }
+    if (extra) { const s = document.createElement("div"); s.className = "cheer"; s.innerHTML = dogIcon(level().n, "think") + "<span>" + esc(extra) + "</span>"; fb.appendChild(s); }
     if (missed[key] >= 2) { const h = box.querySelector('[data-act="hint"]'); if (h && box.querySelector(".hint-box").classList.contains("hidden")) h.classList.add("pulse"); }
   }
   function onRead(lesson, k, btn) {
@@ -403,18 +426,34 @@ function makeRewards(ctx) {
     const week = [6, 5, 4, 3, 2, 1, 0].map((i) => {
       const d = new Date(); d.setDate(d.getDate() - i);
       const on = (game.days[dayAgo(i)] || []).length;
-      return '<span class="wk' + (on ? " on" : "") + (i === 0 ? " now" : "") + '"><i>' + (on ? "✓" : "") + "</i>" + d.toLocaleDateString(document.documentElement.lang, { weekday: "narrow" }) + "</span>";
+      return '<span class="wk' + (on ? " on" : "") + (i === 0 ? " now" : "") + '"><i>' + (on ? "🐾" : "") + "</i>" + d.toLocaleDateString(document.documentElement.lang, { weekday: "narrow" }) + "</span>";
     }).join("");
     return '<section class="ach" id="achievements"><div class="ach-head"><h2>' + t("panel") + "</h2>" + soundBtn() + '</div><div class="ach-top">' +
-      '<div class="ach-lv">' + ring(lv.pct, lv.icon, "big") + "<div><b>Lv." + lv.n + " " + esc(lv.name) + "</b><span>" + p + " " + t("pts") + "</span><small>" +
+      '<div class="ach-lv"><button class="dog-btn" data-pet aria-label="' + t("pet") + '">' + ring(lv.pct, schnauzer(lv.n), "big") + '</button><div><em class="say">' +
+      (!n ? t("sayStart") : n < GOAL ? t("sayMore", { n: GOAL - n }) : t("sayDone")) + "</em><b>Lv." + lv.n + " " + esc(lv.name) + "</b><span>" + p + " " + t("pts") + "</span><small>" +
       (lv.next ? t("toNext", { n: lv.next.need, icon: lv.next.icon, name: esc(lv.next.name) }) : t("maxLevel")) + "</small></div></div>" +
       '<div class="ach-box"><b>🔥 ' + t("days", { n: s }) + "</b><span>" + t("streak") + '</span><div class="week" aria-label="' + t("week") + '">' + week + "</div></div>" +
-      '<div class="ach-box"><b>🎯 ' + Math.min(n, GOAL) + " / " + GOAL + "</b><span>" + t("goal") + '</span><div class="lv-bar"><i style="width:' + Math.min(100, 100 * n / GOAL) + '%"></i></div></div></div>' +
+      '<div class="ach-box"><b>' + Math.min(n, GOAL) + " / " + GOAL + "</b><span>" + t("goal") + '</span><div class="bones" aria-hidden="true">' + [0, 1, 2].map((i) => '<i class="' + (i < n ? "on" : "") + '">🦴</i>').join("") + "</div></div></div>" +
+      "<h3>" + t("album") + " <small>" + lv.n + "/" + LEVELS.length + '</small></h3><div class="album">' + LEVELS.map((x, i) =>
+        '<div class="pic' + (i + 1 < lv.n ? " on" : i + 1 === lv.n ? " on now" : "") + '">' + schnauzer(i + 1) + "<b>" + esc(L(x[1])) + "</b><small>" + (i + 1 === lv.n ? t("here") : i + 1 < lv.n ? "✓" : x[0] + " " + t("pts")) + "</small></div>").join("") + "</div>" +
       "<h3>" + t("badges") + " <small>" + got.size + "/" + BADGES.length + '</small></h3><div class="badges">' + BADGES.map((b) => {
         const on = got.has(b.id), have = Math.min(b.have(), b.need);
         return '<div class="badge' + (on ? " on" : "") + '"><span>' + b.icon + "</span><b>" + esc(L(b.name)) + "</b><small>" + (on ? "✓" : have + "/" + b.need) + "</small></div>";
       }).join("") + "</div></section>";
   }
+
+  // Petting: the dog hops, smiles and barks.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-pet]"), svg = b && b.querySelector(".dog");
+    if (!svg) return;
+    const n = level().n, full = svg.classList.contains("full");
+    svg.outerHTML = schnauzer(n, { full, mood: "happy" });
+    b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+    const [x, y] = mid(b); burst(x, y - 20, 9, 6, 1.6, -Math.PI / 2, "heart");
+    play("woof", n); buzz(20);
+    clearTimeout(b.calm);
+    if (!full) b.calm = setTimeout(() => { const s = b.querySelector(".dog"); if (s) s.outerHTML = schnauzer(level().n); }, 2200);
+  });
 
   // Sound buttons live in several places, so one listener handles them all.
   document.addEventListener("click", (e) => {
